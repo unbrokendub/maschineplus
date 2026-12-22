@@ -1,0 +1,150 @@
+{
+  "Scripts/Maschine/Components/MixerVector.lua": [
+    9058,
+    "581c8e5af64459e7d5c16cf5aaa157eb3b0bdd81bebe0730e73fbfa154197806"
+  ],
+  "Scripts/Maschine/MaschineStudio/MaschineStudioController.lua": [
+    45856,
+    "4f85cb9b37658d28095db3f3f8e3beff9f29f027570ea5e512f0dd4e98f91248"
+  ],
+  "Scripts/Maschine/MaschineStudio/Pages/ModulePageStudio.lua": [
+    12260,
+    "e11cc053046f27b5037b88a10cefa21032ce925dc0433c35d7aab7b9d1b06cd6"
+  ],
+  "Scripts/Maschine/MaschineStudio/Screens/ScreenWithGridStudio.lua": [
+    15098,
+    "8ed22bac5abc9f481949ac181fe3a7f05885d272ac9918d6a69f16a9ce67cc35"
+  ],
+  "Scripts/Shared/Components/CapacitiveOverlayList.lua": [
+    17401,
+    "94f97405cd97ec3839eb8da0a6bb38c60f2bebd4f3178139a2c50a53394f984f"
+  ],
+  "Scripts/Shared/Components/InfoBarStudio.lua": [
+    20377,
+    "f5342989bb63c4d97b9cf2a71c0d4880fbab4c43b9893cd47e2c1711895abc81"
+  ],
+  "Scripts/Shared/Components/ScreenMaschine.lua": [
+    10380,
+    "06927eb108016ffccf62b6955e67e5923f6fa6f52ce1ebef29f9359cb997dea9"
+  ],
+  "Scripts/Shared/Components/ScreenMaschineStudio.lua": [
+    2569,
+    "e6b8ea0553656052eef5dc1e200512ea7e531dcf305de37547bcb9d6e700ac11"
+  ],
+  "Scripts/Shared/Helpers/BrowseHelper.lua": [
+    36193,
+    "a9083b8524c23720999eac584f8334f2a7ad24e13d143d5d6510df367f38e1ec"
+  ],
+  "Scripts/Shared/Helpers/ColorPaletteHelper.lua": [
+    2743,
+    "2ede4a03cef7b2c76e7d4825c1579857a9dada7a6957939e411b6b3455501aba"
+  ],
+  "Scripts/Shared/Pages/BrowsePageColorDisplayBase.lua": [
+    52264,
+    "d1fb67c68e24687bbb1176d83bd2c01b76f947f5b17211d598aa4ad48d44d955"
+  ],
+  "Scripts/Shared/Pages/ControlPageStudio.lua": [
+    30966,
+    "b8e324e07c8c7a9276ca16402458898b0f193a0ecefa2b6804b40b30e4cc32a9"
+  ],
+  "Scripts/Shared/Pages/PageMaschine.lua": [
+    21814,
+    "c36129a61359dd2d9951414108ccd0b9a11b1befab3851d3d9fc259ea42e92b0"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Groove.png": [
+    2596,
+    "d5f57e043d686b5ef946ea4ca2e56d3dda95242e281d790ae3c122affdc29326"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Input.png": [
+    2960,
+    "d154cce64ef513fc2ffab5789db32b84b682b1013dc80c587cd03d7eb0901714"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Macro.png": [
+    3402,
+    "9bbe940fb9ed08dbd0ef7c86d600fb3547738100c4f81e10fbdee075e050e380"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Output.png": [
+    3317,
+    "bc2d3781de659a3da924cc7216f7d02cb63ec53e411f6e1cb5ec9e66c2b21f3b"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_About.png": [
+    3001,
+    "cc838fd18888b770cb28563e4574851a5ac91437004d293073ba78c07e0141ab"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Audio.png": [
+    2216,
+    "22145331073ec8611b26dc9867b6bc42ed03f9493a1f07a2a6824f67a97a6276"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhMcp_Off.png": [
+    1252,
+    "0b11c2f2f184858119c10a4d1ed3f88b980dd607a695ee3cfec9a9234064bfe4"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhMcp_On.png": [
+    1762,
+    "bc0fddfb26300ac56146f8e232ea4da745de025bd494a5873473999ba7dedddc"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhResources_Off.png": [
+    1485,
+    "da771730fca6af80e32c293986ff461d0d5d756d32f9403ddd80d490014a64ed"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhResources_On.png": [
+    1892,
+    "d1f1a986fefdf37462c32b031e37db0df991ff6a86340b2417bd6b34a8be23a8"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhSsh_Off.png": [
+    1059,
+    "7a0e65f9629f06039654af0a5f4b108c1ca4aead829911c1e142dafe276562cc"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhSsh_On.png": [
+    1396,
+    "21ae5809a16d484a19c360aea8d1618178d5c19314b86059bfcc0326fb34551a"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhVst_Off.png": [
+    1280,
+    "3c845730e14a797c089624f411932b09961c79259c1618d26dc351c08f802d9f"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhVst_On.png": [
+    1634,
+    "dd9e1952e3c3b325857b3fe8f9215bb93f2895b6ac19b47bbb76f52efecea7b1"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_General.png": [
+    3379,
+    "9b05b76164e3cb00a4ac5e8673db23a586bb1f57452b5f552d38e04044d0ea67"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Hardware.png": [
+    2919,
+    "64f991fd24b4eb6e65a62c0485b0a7541048ce6687e11ca3d6b2c49b88c7518a"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Library.png": [
+    2447,
+    "838d27542955305de777c2ec3878aa9c2a2f463016d426790fcf8e59feb35581"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Midi.png": [
+    2270,
+    "54c986c78b29f0a02efb85d2c846e345d339eff83781a03d5923c0ba73b4e2fe"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Network.png": [
+    3041,
+    "3b1a79ca2b482b49250340aecc737a0f4c592ee2061e2d70f0ba9f4a46066abb"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_System.png": [
+    10024,
+    "37ae25047e78420796e5eae483f719765c3666b86bfc65a5ff622c6b601231a2"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Update.png": [
+    2589,
+    "bf307d00369b5d0c2970d4e7e9036c3ee0b12d3830d49e6bcb5c4f2f94acc820"
+  ],
+  "stylesheets/Maschine/HW/MaschineStudio/Panels/InfoBar.txt": [
+    412,
+    "435585b27c5ab6779d231af2161bc4a92524a30a31e4d3d1450a48b25e40e6c4"
+  ],
+  "stylesheets/Shared/HW/MaschineStudio/Colors.txt": [
+    22904,
+    "2d4f0d30d460b5c799ab80c1b314b3375c142e24844967195f3c2137e8a637f6"
+  ],
+  "stylesheets/Shared/HW/MaschineStudio/IdeaSpace.txt": [
+    32163,
+    "96062bd2be483a21034390dbda0f71977f532d4eda50c9270088c1b1f1378682"
+  ]
+}

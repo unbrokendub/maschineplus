@@ -1,0 +1,228 @@
+-- Simulate native vector recycling and the two controller updates that
+-- previously showed the original value between frames.
+local function read(path)
+    local f=assert(io.open(path))
+    local data=f:read('a')
+    f:close()
+    return data
+end
+local s=read('src/render.lua'):gsub('    %-%- LISTS',function() return read('src/dynamic.lua')..read('src/lists.lua') end)
+local render
+local function widget(value)
+    return {
+        value=value,
+        getText=function(self) return self.value end,
+        setWidth=function(self,w) self.width=w end,setHeight=function(self,h) self.height=h end,getWidth=function(self) return self.width or 120 end,
+        isVisible=function(self) return self.visible~=false end,
+        isActive=function(self) return true end,
+        setVisible=function(self,v) self.visible=v end,
+        setAttribute=function(self,k,v) self[k]=v end,
+        setPos=function(self,x,y) self.x,self.y=x,y end,
+        setAlign=function() end,style=function() end,setNoAlign=function() end,
+        getOuterMargin=function() return {getTop=function()return 9 end} end,
+        getNumFullyVisibleItems=function() return 8 end,
+        setItemOffset=function(self,first) self.first=first end
+    }
+end
+local cells=0
+NI={UTILS={Symbol=function(x) return x end},GUI={insertLabel=function() cells=cells+1 return widget() end}}
+render=assert(load(s..'\nreturn UD816'))()
+local list=widget()
+local overlay={FrameWidget=widget(),VectorWidget=widget(),MaxItems=5,CachedFocusItem=0,VectorItemHeight=26,
+    Data={{CachedStrings={'Classic','Punch','Deep','Tube','Warm','808','909','Sharp'}}},getFocusCap=function() return 1 end}
+for i=0,7 do
+    overlay.CachedFocusItem=i
+    render.dropdown(overlay)
+    local ctx=overlay.ud816
+    assert(not ctx.blocked)
+    for j=0,4 do
+        local row=ctx.rows[ctx.virtual[j]]
+        local id=math.max(0,math.min(3,i-2))+j
+        assert(row.value==overlay.Data[1].CachedStrings[id+1] and row.y==11+j*26 and row.ink==(id==i and 18 or 0))
+    end
+end
+overlay.Data[1].CachedStrings={'A','B'}
+overlay.CachedFocusItem=1
+render.dropdown(overlay)
+assert(overlay.ud816.rows[overlay.ud816.virtual[3]].used==0)
+local page={Name='ModulePageStudio',ResultList=list,Screen={ScreenLeft=widget(),ScreenRight=widget()}}
+local index=0
+ModuleHelper={getSelectedFormat=function()return 1 end,getCurrentVendor=function()return 1 end,getCurrentType=function()return 0 end,getResultListSize=function()return 21 end,getCurrentModuleIndex=function() return index end,
+    moduleNameAt=function(i) return 'VST '..i end}
+for i=0,20 do
+    index=i
+    render.update(page)
+    local ctx=page.udList
+    assert(not ctx.blocked and not page.Screen.ud816.blocked)
+    assert(ctx.band.y==ctx.rows[ctx.virtual[i-ctx.first]].y-3 and not list.visible)
+    assert(ctx.rows[ctx.virtual[i-ctx.first]].value=='VST '..i)
+    assert(ctx.rows[ctx.virtual[i-ctx.first]].ink==18)
+end
+local bar={name=widget('1'),long=widget('Kick'),value=widget('-2.2 dB'),peak=widget('-inf'),
+    getNameShort=function(self) return self.name end,getNameLong=function(self)return self.long end,
+    getValueLabel=function(self)return self.value end,getHeadRoom=function(self)return self.peak end,
+    getIsClipping=function()return false end}
+local function vector()
+    return {getOffset=function() return 0 end,getAt=function()return bar end,setAlign=function()end,
+        udState={[0]={NameShort='1',NameLong='Kick',Color=1,Visible=true,ControlsVisible=true,Focused=true}}}
+end
+local mixer={Name='MixerPageStudio',GroupVector=vector(),SoundVector=vector(),isShowingSounds=function()return true end,Screen={RootBar=widget()},EncoderMode=0}
+render.update(mixer)
+local ctx=mixer.Screen.ud816
+assert(not ctx.blocked)
+for i=1,1000 do
+    local v=mixer.SoundVector
+    local value=i%2==1 and ('L '..i..'%') or ('−'..i..'.1 dB')
+    bar.value.value=value
+    ctx.valueChanged(v,0,bar.value,v.udState[0])
+    assert(ctx.rows[ctx.keys.S0value].value==(value:gsub('−','-')))
+    assert(not bar.value.visible)
+end
+mixer.EncoderMode=1
+bar.value.value='◀ 32%'
+render.update(mixer)
+assert(ctx.rows[ctx.keys.S0value].value=='L 32%')
+print('Verified touch menus, instrument banks, 1000 mixer changes and pan',cells)
+local focus,cap,count,multi=2,5,50,false
+local tags={
+   getActiveAttributeCount=function(self,i)return i==0 and count or 4 end,
+   getAttributeSelectionCount=function(self,i)return multi and 2 or 1 end,
+   getActiveIndexOfFocusAttribute=function(self,i)return i==0 and focus or 1 end,
+   getActiveAttributeName=function(self,i,j)return 'Group_'..i..'_'..j end}
+App={getDatabaseFrontend=function()return {getBrowserModel=function() return {getAttributesModel=function()return tags end} end} end}
+NI.DB3={FILE_TYPE_INSTRUMENT=1,FILE_TYPE_EFFECT=2}
+BrowseHelper={getFileType=function()return 1 end}
+local tab={Name="BrowsePageStudio",Screen={ScreenLeft=widget(),ScreenRight={DisplayBar=widget()}},
+ Controller={CapacitiveList={getFocusCap=function()return cap end}},CapacitiveTagBrowser=widget(),isShowingTagBrowser=function()return true end}
+for f=0,49 do
+    focus=f
+    render.update(tab)
+    local c=tab.udTags
+    assert(c.visible and not c.blocked and not tab.CapacitiveTagBrowser.visible)
+    assert(c.bands.bg.visible)
+    local found=false
+    for _,row in pairs(c.rows) do
+        if row.value=='Group_0_'..focus and row.ink==18 then
+            assert(c.bands[0].y==row.y-3)
+            assert(c.bands[0].x==row.x-4 and c.bands[0].udsize=='w'..(#row.value+1))
+            found=true
+        end
+    end
+    assert(found)
+end
+cap=7
+render.update(tab)
+assert(tab.udTags.bands[2].visible and not tab.udTags.bands[0].visible)
+multi=true
+render.update(tab)
+assert(tab.CapacitiveTagBrowser.visible)
+multi=false
+render.update(tab)
+tab.isShowingTagBrowser=function()return false end
+render.update(tab)
+assert(not tab.udTags.visible)
+for _,b in pairs(tab.udTags.bands) do assert(not b.visible) end
+print('Verified tag wrapping, scrolling, selection, modes and multi-select fallback')
+local size,which,unsupported=12,0,false
+NI.APP={getRecentFilesSize=function()return size end,getRecentFilenameAt=function(i)
+    assert(i>=0 and i<size)
+    return unsupported and "café" or "File "..i
+end}
+local files={Name="FilePageMK3",Screen={ScreenLeft=widget(),ScreenRight=widget()},RecentFiles=widget()}
+files.RecentFiles.getFocusItem=function()return which end
+for _,n in ipairs({1,7,8,9,10,40,9,3}) do
+    size=n
+    for i=0,2*n-2 do
+        which=math.min(i,2*n-2-i)
+        render.update(files)
+        local c=files.udList
+        assert(not c.blocked and c.background.visible and files.RecentFiles:isVisible())
+        local row=(c.band.y-44)//26
+        local selected=c.rows[c.virtual[row]]
+        assert(selected.ink==18 and selected.value=="File "..which and selected.y==c.band.y+3)
+        assert(c.thumb.visible==(n>8))
+        local used=0
+        for _,r in pairs(c.rows) do if r.used>0 then used=used+1 end end
+        assert(used==math.min(8,n))
+    end
+end
+for _,mode in ipairs({"unicode","hidden","empty"}) do
+    unsupported=mode=="unicode"
+    files.RecentFiles:setVisible(mode~="hidden")
+    if mode=="empty" then size=0 end
+    render.update(files)
+    local c=files.udList
+    assert(not c.blocked and not c.background.visible and not c.thumb.visible and not c.band.visible)
+    assert(files.RecentFiles:isVisible()==(mode~="hidden"))
+    for _,r in pairs(c.rows) do assert(r.used==0) end
+end
+print("Verified recent files from 0 to 40 entries, both directions, hide and fallback")
+local function param(v) return {getValue=function()return v end} end
+local function obj(v)
+    return {getNameParameter=function()return param(v) end,getColorParameter=function()return param(1) end}
+end
+local groupCount,patternCount,sceneCount=8,8,8
+local testGroup,sceneName="Group A1","Scene "
+local patterns={size=function()return patternCount end,find=function(_,i)return obj("Pattern "..(i+1)) end}
+local groups={size=function()return groupCount end,at=function(_,i)
+    assert(i>=0 and i<groupCount)
+    local g=obj("G")
+    g.getDisplayName=function()return testGroup end
+    g.getMuteParameter=function()return param(false)end
+    g.getPatterns=function()return patterns end
+    return g
+end}
+local scenes={size=function()return sceneCount end,at=function(_,i)
+    assert(i>=0 and i<sceneCount)
+    return obj(sceneName..(i+1))
+end}
+local song={getScenes=function()return scenes end,getGroups=function()return groups end}
+NI.DATA={StateHelper={getFocusSong=function()return song end,getFocusGroupIndex=function()return 0 end},
+    Group={getLabel=function(i)return string.char(65+i).."1" end}}
+ScenePatternHelper={isIdeaSpace=function()return true end}
+local ide={Name="ArrangerPageIdeaSpaceStudio",Screen={ScreenLeft=widget(),ScreenRight=widget(),RootBar=widget()},
+    IdeaSpace=widget(),ScreenButtonsBar=widget(),GroupBank=0,getSceneBank=function()return 0 end}
+ide.ScreenButtonsBar:setVisible(false)
+render.update(ide)
+local a=ide.udArranger
+assert(a and not a.blocked and a.scenes and a.groups and a.patterns)
+assert(a.rows[a.virtual[64]].value=="Pattern 8" and a.rows[a.virtual[64]].y==207)
+assert(a.rows[a.virtual.scene7].value=="Scene 8" and a.rows[a.virtual.gid0].ink==18)
+patternCount=9
+ide.ScreenButtonsBar:setVisible(true)
+render.update(ide)
+assert(not a.scenes and a.groups and not a.patterns and a.rows[a.virtual[64]].used==0)
+testGroup="é"
+patternCount=1
+render.update(ide)
+assert(not a.groups and a.patterns and a.rows[a.virtual.gid0].used==0)
+local label=widget("SET ★")
+label.getStyle=function()return "HeadButton" end
+label.isSelected=function()return false end
+label.isEnabled=function()return true end
+local sec={Name="ArrangerPageSectionsStudio",Screen={ScreenLeft=widget(),ScreenRight=widget(),
+    udHeaders={{bar=widget(),parent=widget(),list={{w=label,x=240}}}}},GroupList=widget()}
+sec.GroupList.getItemOffset=function()return 0 end
+render.update(sec)
+local row=sec.Screen.ud816.rows[label]
+assert(sec.udArranger.groups and row.ink==17 and row.used==5 and row.cells[5].label.udframe=="g95")
+assert(row.x==280)
+print("Verified Ideas grid, shift, scrolling fallback, sections and SET star")
+-- Load only the generated entry point, with the NI base class simulated.
+local source=read('state/release/Scripts/Shared/Pages/PageMaschine.lua')
+local hook=assert(source:match('function PageMaschine:onShow%(Show%).-\nend\n'))
+local child={Screen={ScreenLeft=widget(),ScreenRight=widget()},Name="TestFirstFrame"}
+local touched=0
+child.Controller={udPaint=function(self)
+    assert(self==child and self.shown)
+    touched=touched+1
+    render.update(self)
+end}
+local stub={PageMaschine={},Page={onShow=function(self,show)self.shown=show end},
+    NHLController={isExternalAccessibilityRunning=function()return false end},pcall=pcall,print=error,tostring=tostring}
+assert(load(hook,"onShow","t",stub))()
+stub.PageMaschine.onShow(child,true)
+assert(touched==1 and child.Screen.ud816.tick==1)
+stub.PageMaschine.onShow(child,false)
+assert(touched==1 and not child.shown)
+print("Verified first paint before onShow returns, with no timer")

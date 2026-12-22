@@ -1,0 +1,262 @@
+{
+  "Scripts/Maschine/Components/MixerVector.lua": [
+    "51ab7f180befe6a5a74fd36a004e5019469b228d28a0dd2f3da5f4bf746ac994",
+    "cd95dda58aaadabda81cfecb942aa2a492f62fc0439fba6acc3d88a0ef84547e"
+  ],
+  "Scripts/Maschine/MaschineStudio/MaschineStudioController.lua": [
+    "a82851991ab17c9b26c8882305b4537dda92460fc43fb1e8693959beb614ac24",
+    "91de626fdb70603e566723c8f4f4f0f074cbb667164783bc5ad970dda1a4f9ea",
+    "f75ef122ed01a5f3588fd4a5ba0879250c8724420cff7c73225c014f902cbefd",
+    "4a317f2e0b38d329732d4db0050928b32b408f54abc183ec9be12c71e0bc2cd0",
+    "1e378a690e56863a787f60fbdc487697c497e0fb18d3429c4925ac22ae73c0c2",
+    "b799f758fa7cccaab8cdabc9e99b76e638c3ebe324c1b0c260726492d634ed5d",
+    "cffb5ea4b20e2fc987c6278a058163ce3a32625426d1166916d90772a6c616d0",
+    "b2e04d2c72f819b8d2b3dbb22b9a4166a09c0040d10d4617d24038370645dad8",
+    "4fcc03d327129f9608b5d5dbb2e2c6eab591845371eb9a3a59816ba517de5f2c",
+    "11a5282bf4abf85ba96afbf7ef38b5ceeebcaae70cc86071237ca7368e994028",
+    "a22fe1ff8c4799c3aa82e7a6b71d7f0390e6949441aeae5568dffcb4c8005e1d",
+    "e536fddd05a9b9f4a571b0e993ee65ec8f0554f5bf5372a6ae3f3012da48e48b"
+  ],
+  "Scripts/Maschine/MaschineStudio/Pages/ModulePageStudio.lua": [
+    "85b4c7fff22f06abb462e4c20fe7642c3ed73b19aff4e45921223dd8ff619c67",
+    "ec8749c2c15f329236ab5f9e26a3cabff69debabb54ee5727b0466aaa88eae08"
+  ],
+  "Scripts/Maschine/MaschineStudio/Screens/ScreenWithGridStudio.lua": [
+    "914d39851ac58a2ba1813e7185dd66f795a8a093b7f2c8f0a078ba196164c68d",
+    "c04f2b015576c77c49e32bc6f493d80c4dd1d3a82775487f8339c0a6c08904e2"
+  ],
+  "Scripts/Shared/Components/CapacitiveOverlayList.lua": [
+    "ff0857700ef3e729566a2afaa11214483ff746b06b56c874a385a48ba8e30c7a"
+  ],
+  "Scripts/Shared/Components/InfoBarStudio.lua": [
+    "a980edd64f596a328af681f80b611fa7a1da72cc923479cd475af1806be9cb0a"
+  ],
+  "Scripts/Shared/Components/ScreenMaschine.lua": [
+    "38da4b93e17f5980324ddc8cc8111b719f852dd58f7494004397ca18e960fe1e"
+  ],
+  "Scripts/Shared/Components/ScreenMaschineStudio.lua": [
+    "464375b32e3022a0374f19da32bf4b19b67d427e85d90d10a6b200ce69464b96"
+  ],
+  "Scripts/Shared/Helpers/BrowseHelper.lua": [
+    "1dc522d52cfac8379ce93e7e0650462d50a1cba00d585493135fc1663cc96848",
+    "a9083b8524c23720999eac584f8334f2a7ad24e13d143d5d6510df367f38e1ec",
+    "da8d6fa1855bd569ba080ed7e1656f300167b84237c25b05936d6c861ac2b5d4"
+  ],
+  "Scripts/Shared/Helpers/ColorPaletteHelper.lua": [
+    "1000bdf76ee29bc534c472c6e9df58e0bcb4a0cc121909ef3516f782147a63ed"
+  ],
+  "Scripts/Shared/Pages/BrowsePageColorDisplayBase.lua": [
+    "d49d7a872a14007c71aa59bf9ff1902c2cfb6d9c1d5c23dfc262c25e3bc7532f",
+    "3b6690ddf81475464f0d77360ee67954cd3b38d75e88537e5778c623b1ae811d",
+    "dc4be6d6353fd797c5ac04ce75300c13159e9c389d7a30c22734cf3a9cd52f15",
+    "41b722130eb3c6765d5a418da9a3a46ac09a50986b319bdf1a285b12435f1ab3",
+    "7ea33e770bd620a99d86ba850b136a2acf0d85d909e86c91a925ce6e97b2e2e7",
+    "6233b534dddd07219b0ab94c932a26c88188cb849eecf3762181b5e93163cc15",
+    "2a2ae761dabcc24b80a995924afc7bade9e953385a43e3462f51b59233344a44"
+  ],
+  "Scripts/Shared/Pages/ControlPageStudio.lua": [
+    "d4cdd451e33917699bb432827300289ac291f6c3ef1a67f91a30d32b1921e1f2"
+  ],
+  "Scripts/Shared/Pages/PageMaschine.lua": [
+    "13b1c9e3beafb99b7606371f3e1b2f9518fcdf14e795daf2e749e1bf1aa69ce6"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c0.png": [
+    "8e068b157893e25a8631f216de60730a60babca7401125300e8d515ea2c7d6b7",
+    "fb2ccfdd0ed6ac7462a4a61aec7920db24cc202c873e5204c5eb7439380c57e8",
+    "ea6003d94bcc36f24870343b65430a813b6c26e6b5a65bc146c258427f4522e4"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c1.png": [
+    "cbbaf8aab10fa497e3e79b4a41b16c1526b2f4dc96a78164b2c3d6049c00e57f",
+    "2c541d426ea6cdf729b3785444635e99c49f3fdad76c8f804e500e00fb10c59d",
+    "c25939b21d47fa5c0cbe82d6bfe53d61140cd0d5148118b5f643f30be147ea71"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c10.png": [
+    "082eeee2d814a57b7afa6cd150bf006eb3969be66478a8abef25228bc53515f8",
+    "6adffd399589cb596e4dc3b4372d7cab0880080eae0ff481cdea9f8b5e03ebe3",
+    "3dc67ef6d959eda512a999ee868cce5da65b7442901efe712133f698107d050b"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c11.png": [
+    "5f7b3b28ece95e073e3b8e043e7af40b2c35bb0c62197bdd97a04d9e69b8cf1a",
+    "79f7e40e0ea08b7292aa4d64840024029f5aea4eee3f96a756d0c8df199e5832",
+    "8189fc3a574007fe8eeee9e968ce62cea4df3d2b57e41881747f1da7a8e51297"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c12.png": [
+    "5ca889ab189ea353332cbf003192b93893267f3b97e8f37aef5a9380f14a3f21",
+    "281cd34140e2ce415be2d4ccf6a62d4d97519ca1e13055e1b244bee89078d53e",
+    "d7b4ba953c450c38d08ad334416ca146dda3d847b2b8300aa70916604a4a759e"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c13.png": [
+    "d679593e8ffc94ac2acd68e5f9f6a5cc34e77f8002e462c0c7d2ed0bbcfd2ce8",
+    "3968bde74dcb92a9abc0bb11970df45df5ee2d092c48302a8f81f58a0ba7de99",
+    "885d555654038ed189c9b0bf52caed86aeafef16121ea8ecaedba600d98a7773"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c14.png": [
+    "9e341dd3b9bd188ff4558127cdab97804a5ebf7b4d3051008d5aa2e00491332a",
+    "ca25475e67a895899e6bea4817dd5ba714a4a21ecaa6822a15b7549b30e6a50e",
+    "735335c796e6ce64d037df73eca621eeea601137f1fa43877ba15311d99f9c0e"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c15.png": [
+    "eebfee22cb7da31474a18fa114ca934593f692e19ec0052c2adcc60e45b84289",
+    "a3f796a48293a966e52315a8af14e42beec7ad6f357afbe0d7b9d450cea6070e",
+    "cf4aa279224a730e6717613437ff697ce3dd054fe705f7c82e060a6586584082"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c16.png": [
+    "a72a161175dc70daa353de0f510a0668f9407b34895daabaca5bf3b2b816f2d3",
+    "4e522e14a839c6e9ff37b2f7d95bdf714b968db9fb99fc9ef46fd8c6a217ee6d",
+    "9cfdb3b8ad42fc0e2be7ebe5ce0d4cce35bb52493708b35b1ecb6b04c3d94ea2"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c17.png": [
+    "fbb31d60b45f19503ef2366719fc5bb59ce2a6615b17ddf05edadd3ef7d738e0",
+    "4ac8a1b2a5be5fe66617928189da6ff0cb28cb220fc9b7970e8b95e72718090b",
+    "3484d9936ed223ec2e9120669a915717eba35686e85f08d24cb97e90f1a95483"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c18.png": [
+    "92c42d56b7e3a0b09e67bbb6e923de7d914c0709f84e07f2f1dfcab53e04aa68",
+    "9e0d97e38c6f070224747a337c9bb00c361e58bfffbf240a7d03e79ed4f30f3b",
+    "411bd7e86a995c5d7e8055094cc7fe55eb17bca1e08488e430ac4afa57bc4065"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c19.png": [
+    "b185e58ad3d72de267f8efd754fec972dc5eb3731b5439058f17c0a9341ab348",
+    "1b62dddf0a40fed66574a847ff340c5971512b77127024da7e74c5fcc0cf7f74",
+    "69eae90d13eedfedd6114ec62f7c24ad83c6e342b661ac418f693091376cc3c5"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c2.png": [
+    "bfa8f70c3cf56081baa20240d2987b120a22dba5f32a7cf5ae18ab1f677d2214",
+    "6df612c560f1c5c564ac8bd96335ff318ac46b2a3334056ec980cf4da9aba821",
+    "ed4f8e7fc738b4e87cb5811a1465eab56431ac39b76e7a780d6f71c0b3faa43a"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c20.png": [
+    "1dbdfd2bf6dd78bb6975d4959e38b9128864fde2334e433a1de689a0be896d29",
+    "0c1a53f91eaad931e985539c6310eba7b7d41c2904b2fcb59d97b0e07f49da5b",
+    "c0c28ee9adfd8514a4250945340a44b0e33efb1dc5fa75302fa40f60bb736645"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c3.png": [
+    "ef541c4807dfcffbcbb22899aaef0c3a8aefc44145ea5dd9fe7f2195f05ac48c",
+    "25562a82751072335d7f561333cf30801c12ba7d9da2db82560aa57dbf06be68",
+    "34c6eec766f4be9f4d620e78d614c746f38b9964db580f23a2a54463f40f37e0"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c4.png": [
+    "4e1437c86fcfaacc7c86906eb9495349f78d3eba075088bba5b6d473f4de65d4",
+    "78d34c069706935222bd39026c1d3dcb915214141e1fdac503d4533c44f407ef",
+    "8f8eff4c7c70f7430419ff2abeda6707a7bdeb3fbda076ff793c2721a6f1f68e"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c5.png": [
+    "eb6e0c7ad12061ec6a480b1c131d86e0b9ef53a7e5741f25847f68407f221fc7",
+    "7b359ec41a349faf6700b8e20f464bd644b5db978330117508ead457170382c9",
+    "9ec57d0185d6a72500acd6c1109066ac600917e7ad87efdff75924c16927d295"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c6.png": [
+    "9ba13e8797390558f4d902ba3089653506156cc19d4cb31578c4137014197630",
+    "cd2d7012e4f97a6722ed54b4d9ac10c13792e1b0fc5d6a834fe632cb68592397",
+    "00d4d0df151002e8312ba647da0c92c7d6cf0de396b5e21107b04d21050bf373"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c7.png": [
+    "c9842d1505b6520e5db48ec900543603ed4a96ef7c3e972ddbe934c7c4965671",
+    "9a7e824b6c4434f970d3284c7fc833a011757f43a78cc98634fa41760e37c01b",
+    "0939bb558c4ce2b30d462300d830a8c15b1282a6ec88ce365534dc50b22c7790"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c8.png": [
+    "fe557b89cf86bcf6704387a63e7fa85e7ce20062b01928f2c525f69077bf2cfd",
+    "762b1ffb2b1ef286cbd2e1ca7fbec37a1933743d8de9ec4bd65c905b099063f9",
+    "7d0b7b26bf8a76cb470b330a11896216b239151090bc72db3a45c8c3ca23a679"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/c9.png": [
+    "6afc79647557f66c7b61db3f4a1d3d56e855dff15e9e54f4ccf4b9ca2a10ec04",
+    "d208730d4aa0a55ed06ab4fe34c4152e0c78acf5dfcc72e4934b972ca543bb20",
+    "fb9c8f14ff9388f3bc5d4ddfd7af39e4c44dfd123cbf7b574333491f9b49d393"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Groove.png": [
+    "f83c4a88748ee5406ee6772758e630232bbe6c0b0d87c01edff7197468f45063",
+    "4b7359c1514b7ac65c7a6b820ab63987dc0776d66bb459911e1762422b7dc13a"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Input.png": [
+    "2cb27588e1118818368c8433c959a99499348c522da82f0df1ace8f3cc056624",
+    "e57d4ee4b23bdfe64193f0facc5e4c684c6c15e99e7f47329768a2166e578b8f"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Macro.png": [
+    "ec32b097b18fb03c311f2df25505a7e68f8400822a48958ec81fc2101333b810",
+    "0e806143b7395e504fa575682d072bef9114af5f4fdb298e6035df7d2066c14f"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Control/TILE_Output.png": [
+    "564b2cc7b9b96f40aacf9222ab6b427a3e1064e3e80d230601bc286fe4a296d6",
+    "6fea99216ed13d9814788d7e2ca89e14841b389a76e09dea978d00917fe12f71"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_About.png": [
+    "1ec8f9166d4e7daee1fca2f03e136f0c9e2696759d3353caf4e002485fc3a8da",
+    "821a4d113f1a154f58b0fda7b92eb6195d445553d2ef96d88090f223cdb58cc8"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Audio.png": [
+    "90941900c72967a7c622d85b9281cde206e3d180f592ceb95b07b29711d1885b",
+    "e53968cb0a59ae39e63522ea9ec7365e52346557e2de09e33f5eae4b1eee6311"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhMcp_Off.png": [
+    "edfbf1cf32951bba51bc535d5ad6d7db0ad0d305b44a98a7bcd807c3b980c89d",
+    "86654213f00bfb9ab188c8654fc75f7a6217a4ec99c711953150a4e21e27634e"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhMcp_On.png": [
+    "d75cf60f82b71215850be4010b2092b8039d4c150b290f700a3ca701a5d5fa7f",
+    "48b2bbd0a3e2d1f5a6b1d6c4e70e45527d8769a83cef9a65e8675f82f2dad4d1"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhResources_Off.png": [
+    "2f75628031065047a7cf5f3009b7945aaf148895706fa2b6222b2cc19da47548",
+    "39c5e262d26d7993786fc7a2640fd86a776f001dbbb282284c88b05ce2f5e1c3"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhResources_On.png": [
+    "cb23c821a5f09d90b5cf72650f9385507f00f31cc066f96210735430eb9387fa",
+    "71fe2e7075d724cb3f66250577c984ba269b65940efaf1165cc11a5df6d4be83"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhSsh_Off.png": [
+    "356552a7d9996337686f6a107298c5e10396746d8f44b85abcff8c3508663adc",
+    "af8356d0f91bc068cea280e6ceb03303f7bf4784878b5aca2a26ece7e85dd16e"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhSsh_On.png": [
+    "48d54239293982a80d9d045868134b08b669282c50f8224aa5341b2169a39546",
+    "ff3725fb870969d603ae9deaf95965a54768facde0d1c975a199717a14b2e4a5"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhVst_Off.png": [
+    "a1d717fba7a91eb71d1c5f9ac37e00fdea3ecd19db9f03db0a1e6da118de3215",
+    "882eb0e1de2d2786ca3c95e297e87a5fc980e4c257774826d7f75d79866e848b"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhVst_On.png": [
+    "004933463ea064f1efce2bf2f24506235f4cb1a5dd010112e45f28e2172b9261",
+    "1e3fdfbdda417eb163596af914e95a7b35eb7e0386c0a7d3aff689f659bc23c1"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_General.png": [
+    "0ef69d79d4808eddf6d0dacb908ece2f4b4cec383ff5269c23d2d8e77782333c",
+    "b77a35b0ab386ac753c9ab110f6bb089496afc1268c5426f1cf896e0f4e80c36"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Hardware.png": [
+    "e12faf7f14b76ea23eab4542a2c27c6b15d7c60830d3b625c2ff366080deaef0",
+    "c1a532b7ffd63bce1feeb6def84bdd4f9242ded2e8dd3d4c0cc0aa0d2512ea8e"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Library.png": [
+    "06df1482e2dde5860b71f9eca2fb61b7543253e2fc494f98b294821f05a71d1d",
+    "3f217f9231f02445b996419e8e20881e5f588bb46dc9387c67cbd434fa231396"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Midi.png": [
+    "19f8eb0d599b6d237b8b207553958b27c0479bc183be777b1f181050ac84a861",
+    "297bea2ee31b0eaa48e133e4f5afd5a54868a3b9c3f8f4ce7bc7f877b64235a6"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Network.png": [
+    "8f595adab4fa2027613bf30c880bd36ca0ddd8920a7466c497cc0a06e66a93cb",
+    "349970191cede221722ed41fe2d20275cbaf17492e97f41a27209bd0e717e5ce"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_System.png": [
+    "a2b1170badcacd96c8f2f9b13ab1bd5f1926ba14a7d93286339c24f6f4d61848",
+    "25bf5fca9a76ed67be5844f3d599a55d762bc4b931c4b173fc828c4e74b25ff0"
+  ],
+  "pictures/Shared/HW/Components/Buttons/Settings/TILE_Update.png": [
+    "cbe33b0b515281af7929ce6cc1cf08ed6c478e61a0c2afd622ea14da4b3cfeed",
+    "277c1eb1c9509d01c4496ed050d405a1805848d6f9966ef675b8dbe25d0cfd3d"
+  ],
+  "stylesheets/Maschine/HW/MaschineStudio/Panels/InfoBar.txt": [
+    "133a5bde685ba2cf0dcbd42b639bae196a970e95de0287412bb1ac22b203686e",
+    "83d95458cc5cd194b74dfbc8b72e096f103260274ff0d4c3179fe424790c2674",
+    "06d9101bec5fb7070efc34b38d4a72056139f4f04f52c3ac4a466307df1e6464",
+    "1a8b585dae1b0bd24348c969e196ff1481bf323486f26d58ab7849028375cd04",
+    "d14ec8d72a31eaf0bcb3196aeaf6e5048e5786c0cc0f30627eb84cc6851d454e",
+    "5b81980b34c840f55bab9b3128fe09ff8eeefacec703b16a1117a365c67aab40",
+    "e28a32361642a80622cd0b1766f1eca936a96c47246756645c2acae1114bc6a7",
+    "3087ddc510fe8da138c94fad490081c5ecc3962ec7ebdb02cf11089d76cc8b8c"
+  ]
+}

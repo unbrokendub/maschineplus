@@ -1,0 +1,18 @@
+.DS_Store
+._*
+.bash_history
+__pycache__/
+*.py[cod]
+.env
+.env.*
+/Maschine Resources/
+/Terminus/
+/experiments/
+/*.command
+**/state/
+**/release/
+**/audit/
+**/Built-in/
+**/Custom/
+*.log
+*.sock
