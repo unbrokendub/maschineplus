@@ -180,7 +180,81 @@ do
             end
         end
     end
+    local function virtual(ctx,key,parent,x,y,width,align,ink,s)
+        ctx.virtual=ctx.virtual or {}
+        local k=ctx.virtual[key]
+        if not k then
+            k={setAttribute=noop}
+            ctx.virtual[key]=k
+        end
+        line(ctx,parent,k,x,y,width,align,ink,s)
+    end
+    -- A multiline label stays native unless every line fits. In particular,
+    -- never crop the end of a confirmation or a file name in a warning.
+    local function wrapMessage(s)
+        if not s or s=="" or #s>550 then return end
+        s=s:gsub("\r\n","\n")
+        if s:find("[^ -~\n]") then return end
+        local lines={}
+        for part in (s.."\n"):gmatch("(.-)\n") do
+            local paragraph=part
+            while #paragraph>55 do
+                local cut=paragraph:sub(1,56):match("^.*() ")
+                if not cut or cut<2 then return end
+                lines[#lines+1]=paragraph:sub(1,cut-1)
+                paragraph=paragraph:sub(cut+1)
+            end
+            lines[#lines+1]=paragraph
+        end
+        if #lines<=10 then return lines end
+    end
+    local function message(ctx,parent,w,s,center,side,limit)
+        if not s or not live(w) then return end
+        local cache=ctx[side]
+        if not cache or cache.source~=s then
+            cache={source=s,lines=wrapMessage(s),keys={}}
+            ctx[side]=cache
+        end
+        local lines=cache.lines
+        if not lines or #lines>limit then return end
+        local y=center-8-10*(#lines-1)
+        local first=true
+        for i,v in ipairs(lines) do
+            if v~="" then
+                if first then
+                    line(ctx,parent,w,20,y,440,"center",0,v)
+                    first=false
+                else
+                    local key=cache.keys[i] or (side..i)
+                    cache.keys[i]=key
+                    virtual(ctx,key,parent,20,y,440,"center",0,v)
+                end
+            end
+            y=y+20
+        end
+    end
+    local function dialog(ctx,sc,page)
+        local title=page.udTitle or page.LeftText
+        local icon=live(page.Icon)
+        message(ctx,sc.ScreenLeft,page.LeftLabel,title,icon and 201 or 136,"dialogLeft",icon and 4 or 10)
+        if page.Name=="TextInputPage" then
+            -- Only read the public display label in ordinary entry mode.
+            -- Leave password handling and unsupported text entirely to NI.
+            if page.IsPasswordMode or not live(page.TextBox) then return end
+            local value=page.TextBox:getText() or ""
+            if unsupported(value) then return end
+            -- The native trailing cursor must stay visible during long edits.
+            line(ctx,page.Container,page.TextBox,12,32,456,"left",18,value:sub(-57))
+        else
+            message(ctx,sc.ScreenRight,page.RightLabel,page.udMessage or page.RightText,153,"dialogRight",10)
+        end
+    end
     local function extra(ctx,sc,page)
+        if page.Name=="TextInputPage" or page.Name=="SaveDialogPageStudio" or page.Name=="ModalDialogPage" then
+            dialog(ctx,sc,page)
+        elseif page.UserChordInfoLabel then
+            line(ctx,sc.ScreenLeft.DisplayBar,page.UserChordInfoLabel,5,5,464,"left",0)
+        end
         if page.ParamBarLeft and page.ParamBarRight and page.ParamLabels then
             for i,w in ipairs(page.ParamLabels) do
                 local p=i<=4 and page.ParamBarLeft or page.ParamBarRight
@@ -291,7 +365,7 @@ do
         end
         local ctx=sc.ud816
         if ctx.blocked or ctx.refreshing then return end
-        if page.ResultsFrame or page.PresetList or page.Name=="ModulePageStudio" then page.udRefresh=UD816.update end
+        if page.ResultsFrame or page.PresetList or page.Name=="ModulePageStudio" or page.Name=="TextInputPage" then page.udRefresh=UD816.update end
         ctx.refreshing=true
         local ok,err=pcall(refresh,ctx,sc,page)
         ctx.refreshing=false

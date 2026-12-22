@@ -47,4 +47,19 @@ def make(color, approved=None):
     rgb=bytes.fromhex(color)
     rows=b''.join(b'\0'+b''.join(rgb+b'\xff' if row&(128>>i) else bytes(4) for i in range(8)) for row in pixels())
     return png(u32(8)+u32(16*len(chars))+bytes([8,6,0,0,0]),rows,approved)
+
+def keyboard(approved=None):
+    """Keep 8x16 pixels centered inside each 18x20 native key."""
+    frames=bytearray()
+    for i,mask in enumerate(pixels()[:95*16]):
+        if i%16==0:
+            frames.extend(bytes(2*73))
+        frames.extend(bytes(1+5*4))
+        for bit in range(8):
+            frames.extend(b'\xff'*4 if mask & (128>>bit) else bytes(4))
+        frames.extend(bytes(5*4))
+        if i%16==15:
+            frames.extend(bytes(2*73))
+    return png(u32(18)+u32(20*95)+bytes([8,6,0,0,0]),bytes(frames),approved)
+
 if __name__=='__main__':print(len(make('ffffff')))

@@ -47,6 +47,14 @@
     30966,
     "b8e324e07c8c7a9276ca16402458898b0f193a0ecefa2b6804b40b30e4cc32a9"
   ],
+  "Scripts/Shared/Pages/Dialogs/ModalDialogPage.lua": [
+    4901,
+    "ab8aaca0c77215321de10a22603182660e76d37ad472b079ba6952ff9468444b"
+  ],
+  "Scripts/Shared/Pages/Dialogs/TextInputPage.lua": [
+    11310,
+    "b3d26c6430d42d08c901898526be5e91b6c3eab70a1cef3f2f338601f1a86aaa"
+  ],
   "Scripts/Shared/Pages/PageMaschine.lua": [
     21814,
     "c36129a61359dd2d9951414108ccd0b9a11b1befab3851d3d9fc259ea42e92b0"

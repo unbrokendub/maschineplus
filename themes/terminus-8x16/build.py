@@ -1,6 +1,6 @@
 from pathlib import Path
 import re, subprocess as sp
-from atlas import make,chars
+from atlas import make,chars,keyboard
 src=Path(__file__).parent/'src'
 import shutil
 def sub(s,old,new):
@@ -38,6 +38,34 @@ def build(stock, approved=None):
         local ok,err=pcall(self.Controller.udPaint,self)
         if not ok then print("UD816 first frame "..tostring(err)) end
     end''').encode()
+    # Keep the native labels, selection, text model and wheel handlers.
+    entry='Scripts/Shared/Pages/Dialogs/TextInputPage.lua'
+    t=sub((stock/entry).read_text(),'function TextInputPage:makeLabelRow(characters, id)', '''local UDKey = NI.UTILS.Symbol("udkey")
+function TextInputPage:makeLabelRow(characters, id)''')
+    at='        row[i]:setEnabled(true)'
+    t=sub(t,at,'''        local code=characters:byte(i)
+        if code>=32 and code<=126 then row[i]:setAttribute(UDKey,"g"..(code-32)) end
+'''+at)
+    at='    self.LeftLabel:setText(Message)'
+    t=sub(t,at,at+'\n    self.udTitle=Message')
+    at='    self.TextBox:setText(Text .. "|")'
+    t=sub(t,at,at+'''
+    if self.IsVisible and self.udRefresh and not self.IsPasswordMode then self.udRefresh(self) end''')
+    # The file-name layout has only four keys on its last row. Move
+    # the native highlight with the selection when switching layouts.
+    at='function TextInputPage:setKeyboard(Index)'
+    t=sub(t,at,at+'''
+    if self.CurrentRow and self.InputLabels then self:updateSelection(false) end''')
+    at='    self.InputLabels = self.Keyboard[2]'
+    t=sub(t,at,at+'''
+    if self.CurrentRow then
+        self.CurrentColumn=math.min(self.CurrentColumn,#self.InputLabels[self.CurrentRow])
+        self:updateSelection(true)
+    end''')
+    files[entry]=t.encode()
+    modal='Scripts/Shared/Pages/Dialogs/ModalDialogPage.lua'
+    at='    self.RightLabel:setText(Message)'
+    files[modal]=sub((stock/modal).read_text(),at,at+'\n    self.udTitle,self.udMessage=Title,Message').encode()
     mx='Scripts/Maschine/Components/MixerVector.lua'
     t=sub((stock/mx).read_text(),'function(MixerBar, Index) MixerVector.loadItem(MixerBar, ItemStateFunc(self.Page, Index)) end','''function(MixerBar, Index)
             local s=ItemStateFunc(self.Page, Index)
@@ -210,6 +238,23 @@ Vector<Label>#CapacitiveListVector Bar#widgets { background-color: rgb(0,0,0); }
         elif 'm_groupList' in sel and ('Button#m_label' in sel or 'Label#m_name' in sel):attr='udgroup'
         else:continue
         t+=sel.replace('Bar#IdeaSpace','Bar#IdeaSpace['+attr+'=on]')+' { foreground-color-palette: no; foreground-color: no; }\n'
+    keys='Maschine/HW/MH1071/UD816/keys.png'
+    files['pictures/'+keys]=keyboard(approved.get('pictures/'+keys))
+    # One padded 8x16 frame per ASCII key. The 26-key rows span 468 pixels.
+    t+='''
+Bar.TextInputKeyboardLine { outer-margin-left: 6; outer-margin-right: 6; spacing: 0; }
+Label.TextInputLetter { width: 18; height: 20; margin: 0; outer-margin: 0; outer-margin-top: 2; }
+Label.TextInputLetter:selected { background-border-color: rgb(255,255,255); }
+Bar#TextInputPageScreenRight Label#TextField[udmask=on],
+Bar#TextInputPageScreenLeft MultilineLabel#LabelLeft[udmask=on],
+Bar#SaveDialogPageStudioScreenLeft MultilineLabel#LabelLeft[udmask=on],
+Bar#SaveDialogPageStudioScreenRight MultilineLabel#LabelRight[udmask=on],
+Bar#ModalDialogPageScreenLeft MultilineLabel#LabelLeft[udmask=on],
+Bar#ModalDialogPageScreenRight MultilineLabel#LabelRight[udmask=on],
+Bar#KeyboardModePageMK3ScreenLeft Bar#StudioDisplayBar Label#UserChordInfoLabel[udmask=on] { foreground-color: no; }
+'''
+    for code in range(95):
+        t+=f'Label.TextInputLetter[udkey=g{code}] {{ foreground-color: no; image: url("{keys}"); animations: 95; animation-index: {code}; }}\n'
     files[css]=t.encode()
     for name,data in files.items():
         if name.endswith('.lua') and shutil.which('luac'):sp.run(['luac','-p','-'],input=data,check=True)

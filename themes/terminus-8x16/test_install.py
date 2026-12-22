@@ -56,7 +56,19 @@ def test_png(stock, data):
             count+=1
         else:
             assert old==new==value
-    assert count==42
+    assert count==43
+    from atlas import pixels
+    keys=data["pictures/Maschine/HW/MH1071/UD816/keys.png"]
+    head,raw,_=decoded(keys)
+    assert struct.unpack_from(">II",head,16)==(18,1900)
+    assert len(raw)==1900*73
+    for frame in range(95):
+        for y in range(20):
+            pos=(frame*20+y)*73
+            bits=pixels()[frame*16+y-2] if 2<=y<18 else 0
+            row=bytes(21)+b"".join(bytes([255 if bits & (128>>x) else 0])*4 for x in range(8))+bytes(20)
+            assert raw[pos:pos+73]==row
+    print("Verified 95 keyboard frames at 8x16 with exact transparent padding")
     print('Verified compact and portable PNGs, identical pixels and hash selection')
 
 

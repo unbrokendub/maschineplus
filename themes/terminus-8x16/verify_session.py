@@ -33,9 +33,30 @@ def tags(b):
             if c:glyphs+=1
     return ('tags',hits,valid if glyphs else None)
 
+def filename_keys(b):
+    # Compare every pixel, including punctuation that the generic reader
+    # also uses as an error marker. Never report the typed name.
+    from atlas import pixels
+    from string import ascii_uppercase, ascii_lowercase
+    rows=(ascii_uppercase,ascii_lowercase,"0123456789!@#$^&(),_+-%.=~","[]{}")
+    matched=0
+    for row,letters in enumerate(rows):
+        for col,char in enumerate(letters):
+            start=960*(130+39*row)+490+18*col
+            pos=16*(ord(char)-32)
+            if all(b[start+960*y:start+960*y+8]==bytes(255 if mask&(128>>i) else 0 for i in range(8))
+                   for y,mask in enumerate(pixels()[pos:pos+16])):
+                matched+=1
+    return ('filename keys',matched,matched==82 and read(b,492,67,57).endswith('|'))
+
+
 def verify(path):
     b=frame(path)
     right=read(b,756,8,6)
+    if right=='CANCEL' and read(b,520,8,5)=='SPACE' and read(b,180,128,15)=='Save Project As':
+        return filename_keys(b)
+    if read(b,32,8,7)=='SAVE AS':
+        return ('save as',2,read(b,872,8,7)=='SAVE AS' and read(b,10,211,16)=='Content Selector')
     if read(b,884,8,4)=='LOAD' and right in ('CANCEL','RECENT'):
         values=module(b)
         selected=[i for i in range(8) if b[(54+i*26)*960+724]>230]

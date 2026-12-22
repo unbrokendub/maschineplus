@@ -1,12 +1,3 @@
-    local function virtual(ctx,key,parent,x,y,width,align,ink,s)
-        ctx.virtual=ctx.virtual or {}
-        local k=ctx.virtual[key]
-        if not k then
-            k={setAttribute=noop}
-            ctx.virtual[key]=k
-        end
-        line(ctx,parent,k,x,y,width,align,ink,s)
-    end
     local function finish(ctx)
         for _,r in pairs(ctx.rows) do if r.seen~=ctx.tick then hide(r) end end
     end

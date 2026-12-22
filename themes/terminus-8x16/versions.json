@@ -19,7 +19,8 @@
     "e536fddd05a9b9f4a571b0e993ee65ec8f0554f5bf5372a6ae3f3012da48e48b",
     "5cb56b11e713c40a8a0f3af363450e9b00846f76e607bef8db95d017122b4417",
     "fe2b6e20579ae122be8232bd3c70ebb131be1bc239a4bf49775e5e1ac1db2b7b",
-    "9c968eb1d23ab7c4364d674a56880fdb44b63778744a2d81c50f34ffbc0d4840"
+    "9c968eb1d23ab7c4364d674a56880fdb44b63778744a2d81c50f34ffbc0d4840",
+    "5c25153efc49734ca8a9397630889d78ad083210d0438c88bbc2ca737c1957b7"
   ],
   "Scripts/Maschine/MaschineStudio/Pages/ModulePageStudio.lua": [
     "85b4c7fff22f06abb462e4c20fe7642c3ed73b19aff4e45921223dd8ff619c67",
@@ -64,6 +65,12 @@
   "Scripts/Shared/Pages/ControlPageStudio.lua": [
     "d4cdd451e33917699bb432827300289ac291f6c3ef1a67f91a30d32b1921e1f2",
     "e5e584bd67f7b92b5d8e761bfeadc70d6c294dd651cbe657b5fc3fa53897c83c"
+  ],
+  "Scripts/Shared/Pages/Dialogs/ModalDialogPage.lua": [
+    "be1f997738918beed7e5c81c19ca34d9ba9470474ddf74d69fbcb76a00faa434"
+  ],
+  "Scripts/Shared/Pages/Dialogs/TextInputPage.lua": [
+    "f90e17624345145e7908a297eb49de315225d028626ee8a6b8342a8f413d1caa"
   ],
   "Scripts/Shared/Pages/PageMaschine.lua": [
     "13b1c9e3beafb99b7606371f3e1b2f9518fcdf14e795daf2e749e1bf1aa69ce6"
@@ -172,6 +179,10 @@
     "6afc79647557f66c7b61db3f4a1d3d56e855dff15e9e54f4ccf4b9ca2a10ec04",
     "d208730d4aa0a55ed06ab4fe34c4152e0c78acf5dfcc72e4934b972ca543bb20",
     "fb9c8f14ff9388f3bc5d4ddfd7af39e4c44dfd123cbf7b574333491f9b49d393"
+  ],
+  "pictures/Maschine/HW/MH1071/UD816/keys.png": [
+    "0ab1481868a029bb66a93cbbdf65fca3a1fff15a41aeb31479777719855e45ac",
+    "956451ca2cc3ae2190637cbae18d177fe331125074c17ef43f2d6b1f18569fe2"
   ],
   "pictures/Shared/HW/Components/Buttons/Control/TILE_Groove.png": [
     "f83c4a88748ee5406ee6772758e630232bbe6c0b0d87c01edff7197468f45063",
@@ -286,6 +297,7 @@
     "d14ec8d72a31eaf0bcb3196aeaf6e5048e5786c0cc0f30627eb84cc6851d454e",
     "5b81980b34c840f55bab9b3128fe09ff8eeefacec703b16a1117a365c67aab40",
     "e28a32361642a80622cd0b1766f1eca936a96c47246756645c2acae1114bc6a7",
-    "3087ddc510fe8da138c94fad490081c5ecc3962ec7ebdb02cf11089d76cc8b8c"
+    "3087ddc510fe8da138c94fad490081c5ecc3962ec7ebdb02cf11089d76cc8b8c",
+    "310c7b77c07c22f0eff869cd77e1856b9e69bebc1899f018e2d40a36021b99d1"
   ]
 }

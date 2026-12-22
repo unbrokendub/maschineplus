@@ -1,7 +1,7 @@
     -- Vector widgets are recycled by NI. Only keep glyphs for visible slots.
     local function overlay(ctx,p,key,w,x,y,width,align,ink,s)
         s=s or ""
-        if unsupported(s) then s=s:gsub("−","-"):gsub("∞","inf"):gsub("…","...") end
+        if unsupported(s) then s=s:gsub("−","-"):gsub("∞","inf"):gsub("…","..."):gsub("♯","#"):gsub("♭","b") end
         if s=="" or unsupported(s) then
             if not w:isVisible() then w:setVisible(true) end
             return
