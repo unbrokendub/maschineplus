@@ -42,7 +42,7 @@ def unpack_inputs(raw, target):
     for name, (size, digest) in INPUTS.items():
         data = raw[pos:pos+size]
         if sha(data) != digest:
-            raise ValueError('Отличается оригинал Maschine+ 3.7.3 — '+name)
+            raise ValueError('The stock Maschine+ 3.7.3 file does not match — '+name)
         pos += size
         path = target/name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -83,7 +83,7 @@ def preflight():
                       f'  test -f "{target}"',
                       f'  case "$(sha256sum "{target}" | cut -d " " -f1)" in',
                       '    '+'|'.join(KNOWN[name])+') ;;',
-                      f'    *) echo "Конфликт, файл оставлен без изменений — {target}" >&2; exit 2 ;;',
+                      f'    *) echo "Conflict. File left unchanged — {target}" >&2; exit 2 ;;',
                       '  esac', 'fi'])
     return '\n'.join(lines)+'\n'
 
@@ -181,44 +181,44 @@ class Device:
     def check(self, writing):
         info = self.call('get_app_info')
         if not info.get('native_os') or not re.match(r'^3\.7\.3(?:\s|$)',info['version']):
-            raise RuntimeError('Требуется Maschine+ 3.7.3 в standalone.')
+            raise RuntimeError('This theme requires a standalone Maschine+ running 3.7.3.')
         if self.ssh('hostname').strip()!=b'maschine-plus':
             raise RuntimeError('Unexpected SSH host')
         if writing:
             t = self.call('get_transport')
             if t['recording'] or t['playing'] or self.call('get_open_dialog')['open']:
-                raise RuntimeError('Останови транспорт и закрой диалоги.')
+                raise RuntimeError('Stop recording and playback, then close any open dialogs.')
             if self.call('get_project')['modified']:
-                raise RuntimeError('Сохрани проект и повтори запуск.')
-        print('Maschine+ 3.7.3 · MCP и SSH доступны')
+                raise RuntimeError('Save the current project and try again.')
+        print('Maschine+ 3.7.3 · MCP and SSH connected')
 
     def run(self, action):
         self.check(action!='check')
         self.ssh('sh -s',preflight().encode())
         if action=='check':
-            print('Оригиналы и совместимость Custom проверены. Изменений нет.')
+            print('Stock files and Custom overrides verified. No changes made.')
             return
         data = None
         use_tar = False
         if action=='install':
-            print('Собираю тему из ресурсов устройства…')
+            print('Building the theme from the exported resources…')
             raw = self.ssh('cd Built-in/3.7.3 && cat '+' '.join(INPUTS))
             data = assemble(raw)
             use_tar = self.ssh('if command -v tar >/dev/null; then echo yes; fi').strip()==b'yes'
         script, payload = transaction(data, use_tar)
         self.check(True)
-        print('Обновляю Custom на SD. Дождись завершения.')
+        print('Updating Custom on the SD card. Wait for the operation to finish.')
         if use_tar:
             # Keep the remote command small. Receive the archive on stdin.
             self.ssh('sh -c '+shlex.quote(script),payload)
         else:
             self.ssh('sh -s',script.encode())
-        print('Запись завершена. Перезагружаю интерфейс…')
+        print('Files updated. Requesting a hardware UI reload…')
         try:
             self.call('reload_hardware_scripts')
         except Exception as exc:
-            raise RuntimeError('SD обновлена. Перезагрузку интерфейса подтвердить не удалось.') from exc
-        print('Terminus установлен.' if data else 'Файлы Terminus удалены.')
+            raise RuntimeError('The SD card was updated, but the UI reload could not be confirmed.') from exc
+        print('Terminus installed.' if data else 'Terminus files removed.')
 
 
 def main():
@@ -235,7 +235,7 @@ def main():
             dest = state/'release'/name
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_bytes(content)
-        print('Собрано и проверено файлов',len(data))
+        print('Files built and verified',len(data))
         return
     if args.stock:
         parser.error('--stock applies only to build')
@@ -251,8 +251,8 @@ if __name__=='__main__':
     try:
         main()
     except subprocess.CalledProcessError as e:
-        sys.exit(f'Ошибка SSH или проверки SD, код {e.returncode}. См. сообщение выше.')
+        sys.exit(f'SSH or SD card check failed with exit code {e.returncode}. See the message above.')
     except subprocess.TimeoutExpired:
-        sys.exit('Таймаут SSH. Проверь состояние SD перед повтором.')
+        sys.exit('SSH timed out. Check the SD card before retrying.')
     except (OSError,ValueError,RuntimeError) as e:
         sys.exit(str(e))

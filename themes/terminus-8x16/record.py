@@ -32,12 +32,12 @@ class Displays:
                 if (png.startswith(b'\x89PNG\r\n\x1a\n') and png[16:24]==struct.pack('>II',960,272)
                         and png.endswith(b'IEND\xaeB\x60\x82')):
                     return png
-        raise ValueError('MCP не передал снимок двух дисплеев')
+        raise ValueError('MCP did not return a valid image of both displays.')
 
 def capture(stamp=None,duration=150,source=Displays,folder=state,journal=None,clock=time):
     folder.mkdir(exist_ok=True)
     stamp=stamp or datetime.datetime.now().strftime('%H%M%S')
-    print(f'Проверка дисплеев {stamp}. Снимки сохраняются на Маке {duration} секунд.')
+    print(f'Display capture {stamp}. Saving frames locally for {duration} seconds.')
     session=None
     last=None
     start=clock.monotonic()
@@ -52,7 +52,7 @@ def capture(stamp=None,duration=150,source=Displays,folder=state,journal=None,cl
         except (OSError,ValueError,KeyError,HTTPException) as error:
             session=None
             failures+=1
-            if failures in (1,4,8):print('Нет снимка. Повторяю попытку.',error)
+            if failures in (1,4,8):print('Missing frame. Retrying.',error)
             if failures>=8:break
             clock.sleep(min(4,failures))
             continue
@@ -69,16 +69,16 @@ def capture(stamp=None,duration=150,source=Displays,folder=state,journal=None,cl
         if journal and elapsed>=nextlog:
             try:journal()
             except (OSError,SubprocessError):
-                print('Журнал недоступен. Продолжаю снимать дисплеи через MCP.')
+                print('Logs are unavailable. Continuing display capture over MCP.')
                 journal=None
             nextlog=elapsed+5
     if journal:
         try:journal()
-        except (OSError,SubprocessError):print('Не удалось получить журнал.')
-    print('Сохранено разных кадров',count)
-    if failures:print('Захват прерван из-за потери связи. Установленные файлы не менялись.')
+        except (OSError,SubprocessError):print('Could not retrieve the log.')
+    print('Distinct frames saved',count)
+    if failures:print('Capture stopped after losing the connection. Installed files were left unchanged.')
     return count
 
 if __name__=='__main__':
-    print('Только снимки дисплеев через MCP. Перезагрузки интерфейса не будет.')
+    print('Reading displays over MCP. The interface will stay running.')
     capture(journal=None)

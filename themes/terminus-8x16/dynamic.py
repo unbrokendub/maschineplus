@@ -35,19 +35,50 @@ def controller(t,sub):
     anchor='    self.SharedObjects.SlotStack = SlotStackStudio(MaschineHelper.getFocusMixingLayerColor)'
     t=sub(t,anchor,anchor+'''
     local stack=self.SharedObjects.SlotStack
-    local prevLoad=stack.listLoad
+    local prevLoad,prevWidth,prevUpdate=stack.listLoad,stack.listItemLength,stack.update
+    function stack:listItemLength(index)
+        if self.udFailed then return prevWidth(self,index) end
+        return self.udWidth or 160
+    end
     function stack:listLoad(item,index)
         prevLoad(self,item,index)
+        local label=item:getNameLabel()
+        local title=label:getText() or ""
+        local mapped=title~="" and not title:find("[^ -~]")
+        label:setVisible(self.udFailed or not mapped)
+    end
+    function stack:update(force)
+        local changed=prevUpdate(self,force)
+        if self.udFailed or not changed or not MaschineHelper:isShowingPlugins() then return changed end
         local ok,err=pcall(function()
-            local w=item:getNameLabel()
-            local title=w:getText() or ""
             local chain=NI.DATA.StateHelper.getFocusChainSlots(App)
-            local supported=chain and chain:size()<=2 and index<chain:size() and title~="" and not title:find("[^ -~]")
-            local width=supported and self:listItemLength(index) or 0
-            self.udNames=self.udNames or {}
-            self.udNames[index]=supported and {title=title,width=width} or nil
-            w:setVisible(not supported or self.udFailed or width<48)
+            local n=chain and chain:size() or 0
+            local width=160
+            local names={}
+            for i=0,n-1 do
+                local slot=chain:at(i)
+                local name=ChainHelper.getShortName(slot,NI.DATA.SlotAlgorithms.getDisplayName(slot)) or ""
+                local picture=self:getPluginPicture(i)
+                if (picture and picture:getWidth()+26>160) or #name>15 then width=240 end
+                if name~="" and not name:find("[^ -~]") then names[i]=name end
+            end
+            local focus=NI.DATA.StateHelper.getFocusSlotIndex(App)
+            if focus==NPOS or focus<0 then focus=n end
+            local visible=math.floor(480/width)
+            local first=math.max(0,math.min(n+1-visible,focus-math.floor(visible/2)))
+            self.udNames=names
+            if self.udWidth~=width then
+                self.udWidth=width
+                self.PluginList:forceAlign()
+            end
+            self.PluginList:setItemOffset(first,0,0)
+            self.udFirst=first
         end)
-        if not ok and not self.udFailed then self.udFailed=true print("UD816 strip "..tostring(err)) end
+        if not ok then
+            self.udFailed=true
+            print("UD816 strip fallback "..tostring(err))
+            self.PluginList:setAlign()
+        end
+        return changed
     end''')
     return t

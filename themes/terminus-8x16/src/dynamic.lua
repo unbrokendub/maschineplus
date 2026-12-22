@@ -300,28 +300,23 @@
             if v then v:setAlign() end
         end
     end
-    -- The horizontal strip is shared by the module picker and control page.
-    -- A strip that scrolls needs the native per-item position, so only replace
-    -- the text from the outer bar when all items fit on the left display.
+    -- Match the vector's complete columns on both PLUG-IN and module pages.
+    -- Cache by screen column so growing a chain does not allocate more glyphs.
     local function slots(ctx,page)
         local stack=page.SlotStack
         if not stack or stack.udFailed or not stack.udNames or not live(stack.PluginList) or not MaschineHelper:isShowingPlugins() then return end
         local chain=NI.DATA.StateHelper.getFocusChainSlots(App)
-        if not chain or chain:size()>2 then return end
+        if not chain then return end
         local selected=NI.DATA.StateHelper.getFocusSlotIndex(App)
-        local x=0
-        for i=0,chain:size()-1 do
-            local item=stack.udNames[i]
-            local slot=chain:at(i)
-            if not item then
-                x=x+stack:listItemLength(i)
-            else
-                if slot and item.width>=48 then
-                    local active=slot:getActiveParameter():getValue()
-                    local ink=not active and 20 or (selected==i and 0 or 19)
-                    virtual(ctx,"slot"..i,page.Screen.ScreenLeft.DisplayBar,x+29,11,min(480-x-29,item.width-39),"left",ink,item.title)
-                end
-                x=x+item.width
+        local first,width=stack.udFirst,stack.udWidth
+        for col=0,floor(480/width)-1 do
+            local i=first+col
+            local title=stack.udNames[i]
+            if title and i<chain:size() then
+                local slot=chain:at(i)
+                local active=slot:getActiveParameter():getValue()
+                local ink=not active and 20 or (selected==i and 0 or 19)
+                virtual(ctx,"slot"..col,page.Screen.ScreenLeft.DisplayBar,col*width+29,11,width-39,"left",ink,title)
             end
         end
     end

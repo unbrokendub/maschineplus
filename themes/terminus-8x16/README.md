@@ -1,47 +1,47 @@
-# Terminus 8×16 для Maschine+
+# Terminus 8×16 for Maschine+
 
-Пиксельная тема для двух дисплеев Maschine+ в standalone. Использует обычное начертание Terminus. Каждая буква занимает 8×16 пикселей. Тема меняет интерфейс через **Custom Resources** на SD. Проект, звуки, прошивка и встроенные ресурсы остаются на месте.
+A regular-weight bitmap theme for both displays on Maschine+ in standalone mode. Each character occupies an 8×16 pixel cell. The installer writes UI overrides to **Custom Resources** on the SD card. It leaves projects, samples, firmware and built-in resources unchanged.
 
-**Совместимость** — Maschine+ 3.7.3 с исходными файлами, совпадающими с [контрольными суммами](inputs.json). Экспериментальная сборка. Проверяй её вне выступления. Для установки с помощью агента открой [AGENTS.md](AGENTS.md).
+**Compatibility** — Maschine+ software 3.7.3 with an export matching [inputs.json](inputs.json). This is an experimental theme. Try it outside a live set. For automation, see [AGENTS.md](AGENTS.md).
 
-## Подготовка
+## Prepare the device
 
-1. Сохрани проект и сделай резервную копию папки `Native Instruments/Maschine Resources/Custom` на SD, если там уже есть моды. Останови запись и воспроизведение, закрой диалоги.
-2. Подключи Mac и Maschine+ к одной доверенной сети. На Mac нужны Python 3.9 или новее и штатный SSH. При необходимости [установи Python](https://www.python.org/downloads/macos/). Дополнительные пакеты Python не нужны.
-3. На Maschine+ открой **ADVANCED**. Включи **Custom Resources**, выбери **EXPORT** и дождись завершения. Это создаст на SD папку `Native Instruments/Maschine Resources/Built-in/3.7.3`. Если уже есть экспорт этой версии, проверь его через Check на следующем шаге.
-4. В **ADVANCED** включи **MCP Server** и **SSH Access**. Сохрани пароль SSH, который показывает устройство. Вводи его только в окне SSH на своём компьютере. Ожидаемые адреса — `root@maschine-plus.local` и `http://maschine-plus.local:3019/mcp`.
-5. [Скачай ZIP](https://github.com/unbrokendub/maschineplus/archive/refs/heads/main.zip), распакуй и открой папку `themes/terminus-8x16`. Оставь все файлы рядом.
+1. Save your project, stop recording and playback, and close open dialogs. If you already use custom resources, back up `Native Instruments/Maschine Resources/Custom` from the SD card.
+2. Connect your Mac and Maschine+ to the same trusted network. You need [Python 3.9 or later](https://www.python.org/downloads/macos/) and the system SSH client. No extra Python packages are needed.
+3. On Maschine+, open **ADVANCED**, enable **Custom Resources**, select **EXPORT** and wait for it to finish. This creates `Native Instruments/Maschine Resources/Built-in/3.7.3` on the SD card. If you already exported this version, run the check below first.
+4. In **ADVANCED**, enable **MCP Server** and **SSH Access**. Keep the password shown by the device private. Enter it only at the SSH prompt on your own computer. The installer expects `root@maschine-plus.local` and `http://maschine-plus.local:3019/mcp`.
+5. [Download the ZIP](https://github.com/unbrokendub/maschineplus/archive/refs/heads/main.zip), extract it and open `themes/terminus-8x16`. Keep the files together.
 
-## Установка на Mac
+## Install on macOS
 
-1. Дважды нажми **Check-Maschine.command**. При первом подключении SSH может запросить подтверждение ключа хоста. Сначала убедись, что подключаешься к своей Maschine+. Проверка читает версию, сверяет экспорт и ищет конфликты с другими модами.
-2. После успешной проверки дважды нажми **Install-Terminus.command**. Оставь окно открытым до сообщения «Terminus установлен». Установщик прочитает 37 исходных файлов, соберёт 56 файлов темы и запишет их в `Native Instruments/Maschine Resources/Custom/3.7.3`. Затем он запросит перезагрузку интерфейса через MCP. Не вынимай SD во время записи.
-3. Проверь PATTERN и SCENE при первом открытии. В BROWSER прокрути результаты, открой типы справа и удерживай SHIFT для SET ★. Проверь FILE → RECENT, IDEAS, SONG, список инструментов PLUG-IN и выпадающее меню ENGINE. На тестовом проекте проверь Volume и Pan в MIXER.
-4. После проверки можно отключить SSH и MCP. Для работы темы оставь Custom Resources включённым.
+1. Double-click **Check-Maschine.command**. If SSH asks you to trust a host key, first verify that the host is your Maschine+. This checks the software version, the resource export and potential conflicts with existing overrides.
+2. Double-click **Install-Terminus.command**. Leave the window open until it says “Terminus installed.” The installer reads 37 original files, builds 56 theme files locally, writes them to `Native Instruments/Maschine Resources/Custom/3.7.3` and requests a UI reload via MCP. Keep the SD card inserted throughout the operation.
+3. Open PATTERN and SCENE. In BROWSER, scroll through results, select short and long types, and hold SHIFT to see SET ★. Check FILE → RECENT, IDEAS and SONG. In PLUG-IN, scroll a chain of three or more plug-ins in both directions, open the instrument selector and try the ENGINE menu. Check MIXER volume and pan in a test project.
+4. You can turn SSH and MCP off after testing. Leave Custom Resources enabled.
 
-Если macOS не исполняет файлы из ZIP, команды для запуска из папки темы приведены ниже. На Linux используй эти же команды при наличии Python 3.9+, OpenSSH и разрешения имён `.local`. Проверки сборки выполнялись на macOS.
+If macOS does not run the launchers from a ZIP, run these commands from the theme directory. Linux users with Python 3.9+, OpenSSH and working `.local` name resolution can use the same commands. Development testing used macOS.
 
 ```sh
 python3 deploy.py check
 python3 deploy.py install
 ```
 
-## Откат и диагностика
+## Remove the theme or diagnose a problem
 
-- **Restore-Terminus.command** или `python3 deploy.py restore` удаляет только файлы с известными контрольными суммами этой темы и перезагружает интерфейс. Для отката снова включи SSH и MCP. Сохрани проект перед запуском. Откат возвращает штатное оформление в изменённых местах. Для возврата к предыдущей редакции мода нужна резервная копия.
-- Если интерфейс работает некорректно, отключи **Custom Resources** в ADVANCED. Это временно выключит и другие моды. При недоступном интерфейсе выключи устройство до извлечения SD. Сохрани копию текущей папки Custom и восстанови резервную копию на компьютере.
-- При конфликте с другим модом установщик укажет путь. Сравни файлы и реши, какое изменение сохранить. Не удаляй целиком каталог Custom. При несовпадении Built-in проверь версию и экспорт. После сбоя питания сохрани также папку `.ud816-stage`, если она осталась в Maschine Resources. Она может содержать предыдущие файлы.
-- Если запись прошла, но перезагрузка не подтверждена, нажми **RELOAD** в Custom Resources. Проверь экраны до повторной установки.
-- **Capture-Maschine.command** делает только локальные снимки двух дисплеев по MCP в течение 150 секунд. Их можно найти в `state/`. Запускай отдельно при необходимости. Имена проектов могут попасть на снимки.
+- **Restore-Terminus.command** or `python3 deploy.py restore` removes only known theme files and requests a UI reload. Save your project first and re-enable SSH and MCP. Removal restores the stock appearance in affected areas. To return to an earlier revision of a mod, use your backup.
+- If the UI misbehaves, disable **Custom Resources** under ADVANCED. This also temporarily disables other mods. If the UI is unavailable, power off before removing the SD card. Save a copy of the current Custom folder and restore your backup on a computer.
+- A file conflict stops installation and identifies the path. Review it before proceeding. Never delete the whole Custom folder. If stock files differ, check the version and export. After a power failure, preserve any `.ud816-stage` directory under Maschine Resources until you have checked it for previous files.
+- If the SD card was updated but the reload could not be confirmed, press **RELOAD** under Custom Resources. Check the displays before retrying installation.
+- **Capture-Maschine.command** optionally records the two displays via MCP for 150 seconds. It saves frames locally under `state/`. Project names may be visible. Installation does not start a capture.
 
-## Ограничения
+## Coverage and limits
 
-Тема покрывает общие кнопки и параметры, строки состояния, меню, ряд списков, плитки настроек и каналов, микшер, подписи пэдов и сетку IDEAS. На устройстве проверялись отдельные состояния. Покрытие всех экранов и отсутствие мигания при каждом переходе пока не подтверждены.
+The theme covers common headers, status text, encoder labels, selected lists and menus, settings and channel tiles, the mixer, pad labels and parts of IDEAS. The CPU overload indicator remains visible while the surrounding text uses the bitmap font. The plug-in strip uses three columns, or two for larger thumbnails and longer names. Only a subset of device states has been tested. Short transitions between captured frames can still be missed.
 
-Отдельные редакторы, временные шкалы, графика плагинов, длинные цепочки и служебные диалоги могут сохранять штатный текст. Для IDEAS при прокрутке за пределы восьми строк или пропусках в банке остаются штатные подписи паттернов. В узких полях длинные названия сокращаются. Базовый набор — печатные символы ASCII и отдельная звезда для избранного. Для других символов по возможности используется штатный текст.
+Some editors, timelines, plug-in artwork and system dialogs keep the native text. IDEAS uses the native pattern labels when a bank has gaps or more than eight rows. Long names may be shortened. The bitmap set covers printable ASCII plus a separate favorite star. Unsupported strings use native text where possible.
 
-## Исходники и шрифт
+## Source and font
 
-Код сборки применяет изменения к экспорту с устройства. Оригиналы Native Instruments, готовые модифицированные копии этих файлов и личные данные в репозиторий не входят. Порядок локальной сборки и тестов есть в [AGENTS.md](AGENTS.md).
+The build applies changes to the owner's export. Native Instruments originals, assembled overrides and personal data are excluded from this repository. See [AGENTS.md](AGENTS.md) for offline builds and tests.
 
-[Terminus Font](src/ter-u16n.bdf) © 2020 Dimitar Toshkov Zhekov. Шрифт распространяется по [SIL Open Font License 1.1](src/OFL.txt). Звезда для избранного рисуется отдельно при сборке.
+[Terminus Font](src/ter-u16n.bdf) © 2020 Dimitar Toshkov Zhekov, distributed under the [SIL Open Font License 1.1](src/OFL.txt). The favorite star is a separate icon added during the build.

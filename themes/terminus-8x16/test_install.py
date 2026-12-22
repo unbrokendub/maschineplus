@@ -81,7 +81,7 @@ def test(stock):
     try:
         Fake().run('install')
     except RuntimeError as err:
-        assert 'Сохрани' in str(err)
+        assert 'Save the current project' in str(err)
     else:
         raise AssertionError('Unsaved project accepted')
     print('Verified unsaved project guard')

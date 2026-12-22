@@ -1,63 +1,63 @@
-# Maschine+ · установка Terminus 8×16
+# Agent guide for Terminus 8×16
 
-Работай из этой папки. Цель — standalone Maschine+ версии 3.7.3. Сборка берёт оригиналы с устройства. Для установки достаточно Python 3.9+, клиента OpenSSH и доступа к локальной сети. Не загружай оригиналы NI в Git и не меняй системные разделы устройства.
+Work from this directory. The target is a standalone Maschine+ running 3.7.3. The build uses the owner's export. Installation requires Python 3.9+, OpenSSH and local network access. Keep the system partitions and built-in resources unchanged.
 
-## Подготовка
+## Before connecting
 
-1. Уточни цель по запросу пользователя. Для проверки используй только `check`. Для установки и отката используй соответствующие команды ниже, когда пользователь поручил это сделать. Загрузка репозитория сама по себе не требует изменения устройства.
-2. Убедись, что пользователь сохранил важные изменения. На Maschine+ нужны ADVANCED → Custom Resources → EXPORT для 3.7.3, включённые Custom Resources, MCP Server и SSH Access. Подробности в [README.md](README.md).
-3. Запускай команды на компьютере, который видит `maschine-plus.local`. MCP доступен по `http://maschine-plus.local:3019/mcp`, SSH по `root@maschine-plus.local`. Для новой машины оставь проверку ключа хоста и ввод пароля владельцу в локальном SSH. Не запрашивай пароль в чате. При отсутствии интерактивного SSH на Mac предложи владельцу соответствующий файл .command. Не меняй сетевые настройки.
-4. Запусти проверку. При ошибке остановись до записи и определи причину.
+1. Match the user's request to an operation. Use `check` for inspection. Run install or restore only when requested. Publishing a repository update does not require changing the device.
+2. Make sure important work is saved. The owner needs to enable Custom Resources, run EXPORT for 3.7.3, and enable MCP Server and SSH Access under ADVANCED. See the [user guide](README.md).
+3. Run commands on a computer that can resolve `maschine-plus.local`. MCP uses `http://maschine-plus.local:3019/mcp` and SSH uses `root@maschine-plus.local`. Let the owner verify an unfamiliar SSH host key and enter any password in their local SSH prompt. Do not request passwords in chat. If interactive SSH is unavailable, the macOS owner can double-click the relevant launcher in this directory.
+4. Check the target. Investigate failures before writing.
 
 ```sh
 python3 deploy.py check
 ```
 
-Проверка сверяет standalone, версию, имя хоста, контрольные суммы оригиналов из `inputs.json` и существующие файлы Custom с `versions.json`. Она не изменяет ресурсы. Путь к корню ресурсов на устройстве — `/run/media/mmcblk0p1/Native Instruments/Maschine Resources`.
+This checks standalone mode, software version, hostname, exported resource hashes from `inputs.json` and existing overrides against `versions.json`. It does not modify resources. The device resource root is `/run/media/mmcblk0p1/Native Instruments/Maschine Resources`.
 
-## Установка или обновление
+## Install or update
 
 ```sh
 python3 deploy.py install
 ```
 
-Установщик проверяет транспорт, диалоги и флаг modified перед записью. Если проект изменён, попроси владельца сохранить его. Не переключай проекты, не останавливай запись и не снимай эту проверку автоматически.
+The installer checks transport, dialogs and the project modification flag before writing. If the project has unsaved changes, ask the owner to save it. Do not switch projects, stop recording or bypass the guard automatically.
 
-Временная сборка читает только 37 проверенных файлов из Built-in/3.7.3. Скрипт проверяет 56 результатов, передаёт их во временную папку на SD, повторно сверяет конфликтующие пути, заменяет соответствующие файлы в Custom/3.7.3 и вызывает `reload_hardware_scripts`. Доступен резервный способ передачи без tar и base64 на устройстве.
+The build reads 37 verified files from Built-in/3.7.3 into a temporary directory. The installer verifies 56 outputs, stages them on the SD card, checks for conflicts again, replaces corresponding files under Custom/3.7.3 and calls `reload_hardware_scripts`. A fallback transfer mode works without tar or base64 on the device.
 
-В случае неизвестного хеша оставь файл без изменений и сообщи точный путь. Не добавляй хеши сторонних модов в доверенные. При ошибке перезагрузки различай успешную запись на SD и отсутствие подтверждения от MCP. Для ручной перезагрузки есть ADVANCED → Custom Resources → RELOAD. При прерывании питания не удаляй `.ud816-stage` без анализа старых файлов и резервной копии.
+Leave unknown hashes untouched and report the exact path. Never add third-party overrides to the trusted file list. If the reload fails after writing, distinguish a completed SD update from a missing MCP confirmation. The owner can press ADVANCED → Custom Resources → RELOAD. If power was interrupted, preserve `.ud816-stage` until the previous files and backup have been reviewed.
 
-## Проверка результата
+## Verify the result
 
-Выполни `python3 deploy.py check` для контроля совместимости. Команда не подтверждает, что тема отображается. Для визуальной проверки с согласия владельца запусти `python3 record.py` на 150 секунд. Проверяй только экраны устройства, не загружай проекты. Попроси владельца показать следующие состояния.
+Run `python3 deploy.py check` to recheck compatibility. A passing check alone does not establish that the theme is active. With the owner's agreement, run `python3 record.py` to capture both displays for 150 seconds. Keep project data private. Have the owner demonstrate the following states without loading other projects.
 
-- Первое открытие PATTERN и SCENE, IDEAS с паттерном, SHIFT и SONG.
-- BROWSER с короткими и длинными типами, сменой продукта, прокруткой, SET ★.
-- FILE → RECENT и PLUG-IN с прокруткой в обе стороны, сменой формата и меню ENGINE.
-- Volume и Pan в MIXER только на тестовом звуке.
+- First entry into PATTERN and SCENE, IDEAS with a pattern, SHIFT and SONG.
+- BROWSER with short and long types, a product change, scrolling and SET ★.
+- FILE → RECENT and PLUG-IN in both directions. Check instrument format, ENGINE, bypass, the final add slot and chains longer than two plug-ins. Check the status text during naturally occurring CPU warnings. Do not deliberately overload the device.
+- MIXER volume and pan on a test sound.
 
-Снимки сохраняются в `state`. Не публикуй их. При наличии ImageMagick 7 подставь идентификатор сеанса HHMMSS из вывода record.py.
+Images stay in `state/`. Never publish them. With ImageMagick 7 available, replace HHMMSS with the capture identifier printed by record.py.
 
 ```sh
 python3 verify_pages.py HHMMSS
 python3 verify_session.py HHMMSS
 ```
 
-Сверь кадры с пометкой review вручную. В отчёте различай успешную установку, визуально проверенные экраны и непроверенные режимы. Интервалы между снимками не позволяют доказать отсутствие короткой вспышки.
+Inspect frames marked review manually. Report installation, visual evidence and untested states separately. Sampling cannot rule out momentary flashes between captures.
 
-## Откат
+## Restore
 
-По запросу владельца или в рамках согласованного аварийного отката выполни следующую команду.
+When the owner requests removal or has authorized a recovery, run the following command.
 
 ```sh
 python3 deploy.py restore
 ```
 
-Проверь RELOAD и возврат штатных подписей. Если недоступен MCP или SSH, см. аварийное восстановление в README.md. Не удаляй весь Custom.
+Verify the reload and return of native labels. If SSH or MCP is unavailable, use the recovery instructions in README.md. Never delete the entire Custom directory.
 
-## Разработка без подключения к устройству
+## Offline development
 
-Укажи путь к локальному экспорту. Для тестов нужны Lua 5.4+ с luac, POSIX sh, tar и sha256sum. Статический анализ использует листинг luac и рассчитан на Lua 5.5. Установка на устройстве не требует этих инструментов на компьютере.
+Point the commands at a local resource export. Tests use Lua 5.4+ with luac, POSIX sh, tar and sha256sum. The static inventory uses the Lua 5.5 compiler listing. These development tools are optional for installation.
 
 ```sh
 resources="/path/to/Native Instruments/Maschine Resources"
@@ -70,4 +70,4 @@ lua test_dynamic.lua
 python3 scan_ui.py "$resources"
 ```
 
-При изменении исходников используй `build.build(Path(stock))` для сравнения ожидаемых файлов и обновляй `versions.json` только после проверки собственного результата. Сохраняй хеши ранее выпущенных сборок для обновления и отката. Каталоги `state`, `audit`, `release`, экспорты и чужие моды остаются локально. Перед коммитом проверь индекс Git на случайные вложения и секреты.
+After source changes, use `build.build(Path(stock))` to review the resulting files. Update `versions.json` only for verified builds. Keep past release hashes for upgrade and removal. Keep `state`, `audit`, `release`, exports and local mods out of Git. Check the index for unexpected files and secrets before committing. Keep all repository content in English.

@@ -226,3 +226,67 @@ assert(touched==1 and child.Screen.ud816.tick==1)
 stub.PageMaschine.onShow(child,false)
 assert(touched==1 and not child.shown)
 print("Verified first paint before onShow returns, with no timer")
+
+-- Reproduce the two alternating states from a CPU overload capture.
+local info={udBar=widget(),GroupSoundName=widget("Kick"),GroupSoundNumber=widget("2"),
+    CPUTitle=widget("CPU"),CPUValue=widget("96%"),CPUWarningIcon=widget(),
+    LabelValue=widget("127.00"),LabelTitle=widget("BPM"),Transport=widget("Scene 1")}
+local control={Name="ControlPageMK3",Screen={ScreenLeft={InfoBar=info,DisplayBar=widget()},ScreenRight=widget()}}
+local prior
+for i=1,100 do
+    local warning=i%2==1
+    info.CPUWarningIcon:setVisible(warning)
+    info.CPUValue:setVisible(not warning)
+    render.update(control)
+    local c=control.Screen.ud816
+    assert(not c.blocked)
+    for _,w in ipairs({info.GroupSoundName,info.GroupSoundNumber,info.CPUTitle,info.LabelValue,info.LabelTitle,info.Transport}) do
+        assert(c.rows[w].used>0 and w.udmask=="on")
+    end
+    local cpu=c.rows[info.CPUTitle]
+    assert(not prior or cpu.x==prior)
+    prior=cpu.x
+    assert((c.rows[info.CPUValue] and c.rows[info.CPUValue].used>0 or false)==not warning)
+end
+print("Verified 100 CPU warning transitions without unmasking the status bar")
+
+local generated=read("state/release/Scripts/Maschine/MaschineStudio/MaschineStudioController.lua")
+local hooks=assert(generated:match("    local stack=self.SharedObjects.SlotStack.-return changed\n    end"))
+local items={"Kick","Filter","Maximizer","Beat Delay","Bite"}
+local focus=0
+local chain={size=function()return #items end,at=function(self,i)
+    return {name=items[i+1],getActiveParameter=function()return param(i~=3)end}
+end}
+NI.DATA.StateHelper.getFocusChainSlots=function()return chain end
+NI.DATA.StateHelper.getFocusSlotIndex=function()return focus end
+NI.DATA.SlotAlgorithms={getDisplayName=function(s)return s.name end}
+ChainHelper={getShortName=function(s,name)return name end}
+MaschineHelper={isShowingPlugins=function()return true end}
+NPOS=-1
+local vector=widget()
+vector.forceAlign=function()end
+local stack={PluginList=vector,update=function()return true end,listLoad=function()end,
+    getPluginPicture=function(self,i)return {getWidth=function()return items[i+1]=="Poly Synth" and 195 or 126 end}end}
+control.SlotStack=stack
+assert(load("return function(self) "..hooks.." end"))()({SharedObjects={SlotStack=stack}})
+for _,name in ipairs({"Bite","Poly Synth","Bite"}) do
+    items[5]=name
+    for _,i in ipairs({0,1,2,3,4,-1,4,0}) do
+        focus=i
+        stack:update(true)
+        render.update(control)
+        local c=control.Screen.ud816
+        assert(not stack.udFailed and not c.blocked)
+        local width=name=="Poly Synth" and 240 or 160
+        assert(stack:listItemLength(0)==width and vector.first==stack.udFirst)
+        for col=0,2 do
+            local idx=vector.first+col
+            local row=c.rows[c.virtual["slot"..col]]
+            if col<480/width and items[idx+1] then
+                assert(row.value==items[idx+1] and row.x==col*width+29)
+                assert(row.ink==(idx==3 and 20 or idx==focus and 0 or 19))
+            else assert(not row or row.used==0) end
+        end
+    end
+end
+print("Verified long plug-in chains, focus, bypass, end slot and wide thumbnails")

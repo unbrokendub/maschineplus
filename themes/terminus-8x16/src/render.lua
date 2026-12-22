@@ -92,15 +92,21 @@ do
             line(ctx,p,w,x,4,n,"right",col,s)
             x=x-gap
         end
-        -- Preserve the original spacing when native status icons occupy part of the row.
-        if live(b.CPUWarningIcon) or live(b.ScanWheel) or live(b.SceneTempoLockIcon) then return end
+        -- Icon widgets stay in NI's layout. Never unmask the entire bar
+        -- when the overload indicator replaces the CPU percentage.
         local fields={b.GroupSoundNumber,b.GroupSoundName,b.LabelTitle,b.LabelValue,b.Transport,b.CPUValue,b.CPUTitle}
         for _,w in ipairs(fields) do if text(w):find("[^ -~]") then return end end
         right(b.Transport,b.udScene or 0,10)
         right(b.LabelTitle,19,5)
         right(b.LabelValue,b.udValue or 0,18)
+        if live(b.SceneTempoLockIcon) then x=x-21 end
         right(b.CPUTitle,19,5)
-        right(b.CPUValue,0,10)
+        if live(b.CPUWarningIcon) then
+            x=x-42
+        else
+            right(b.CPUValue,0,10)
+        end
+        if live(b.ScanWheel) then x=x-26 end
         line(ctx,p,b.GroupSoundNumber,0,4,24,"center",18)
         local left=live(b.GroupSoundNumber) and 34 or 8
         local width=min(x-left-6,b.GroupSoundName:getWidth()-8)

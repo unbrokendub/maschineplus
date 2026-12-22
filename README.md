@@ -1,12 +1,12 @@
 # Maschine+
 
-Эксперименты с интерфейсом Native Instruments Maschine+ в standalone.
+Independent tools and interface experiments for Native Instruments Maschine+ in standalone mode.
 
-## Темы дисплеев
+## Display themes
 
-[Terminus 8×16](themes/terminus-8x16/) — пиксельный шрифт обычного начертания для обоих дисплеев. Для Maschine+ 3.7.3. Установка и откат через Custom Resources на SD.
+[Terminus 8×16](themes/terminus-8x16/) renders regular-weight bitmap text on both displays. It targets Maschine+ 3.7.3 and uses Custom Resources on the SD card.
 
-- [Установка и откат для пользователя](themes/terminus-8x16/README.md)
-- [Установка и проверка для агента](themes/terminus-8x16/AGENTS.md)
+- [Installation and removal](themes/terminus-8x16/README.md)
+- [Agent instructions and developer tests](themes/terminus-8x16/AGENTS.md)
 
-Независимый проект. Встроенные ресурсы Native Instruments берутся с устройства владельца.
+The installer builds from the owner's resource export. This repository does not include Native Instruments firmware or stock resource bundles.
