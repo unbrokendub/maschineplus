@@ -56,25 +56,31 @@ SCALE = 'pictures/Maschine/HW/Studio/MixerPages/mp_bg_scale.png'
 SLOTS = 'pictures/Maschine/HW/Studio/MixerPages/mp_button_SlotIcons.png'
 TYPES = 'pictures/Shared/HW/Studio/ControlPages/cp_itemType.png'
 
+# Native 6x12 bitmaps from ter-u12n.bdf, encodings 48 through 51.
+# Copyright (C) 2020 Dimitar Toshkov Zhekov. SIL OFL 1.1, see src/OFL.txt.
+METER_DIGITS = {
+    '0': bytes.fromhex('00 00 70 88 98 A8 C8 88 88 70 00 00'),
+    '1': bytes.fromhex('00 00 20 60 20 20 20 20 20 70 00 00'),
+    '2': bytes.fromhex('00 00 70 88 88 08 10 20 40 F8 00 00'),
+    '3': bytes.fromhex('00 00 70 88 08 30 08 08 88 70 00 00'),
+}
+
 
 def meter(rows):
-    # Keep the three tick pixels at x=14..16. The visible digit strokes
-    # are six pixels wide, so a seven-pixel advance leaves one clear column.
-    font=pixels()
+    # Two 6 px cells start at x=1 and 7. The right edge of the zero
+    # is x=11, leaving x=12 and 13 clear before the tick at x=14.
     for base in (0,135):
         ink=rows[base+3][28:30]
         for line in rows[base:base+135]:
             line[:28]=bytes(28)
         for tick,value in ((3,'10'),(35,'0'),(63,'10'),(88,'20'),(109,'30')):
-            top=base+max(0,tick-5)
+            # Only the two blank rows on each side of the ink are omitted.
+            top=base+tick-3
             for i,c in enumerate(value):
-                offset=16*(ord(c)-32)
-                masks=[m for m in font[offset:offset+16] if m]
-                assert len(masks)==10
-                left=7*(2-len(value)+i)
-                for y,mask in enumerate(masks):
+                left=1+6*(2-len(value)+i)
+                for y,mask in enumerate(METER_DIGITS[c][2:10]):
                     for x in range(6):
-                        if mask & (64>>x):
+                        if mask & (128>>x):
                             pos=2*(left+x)
                             rows[top+y][pos:pos+2]=ink
         # Infinity is a symbol on the scale, outside the ASCII atlas.

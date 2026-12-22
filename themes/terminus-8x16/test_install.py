@@ -80,8 +80,7 @@ def test_png(stock, data):
 
 
 def test_sprites(stock,data):
-    from tiles import SCALE,SLOTS,TYPES,decode
-    from atlas import pixels
+    from tiles import SCALE,SLOTS,TYPES,METER_DIGITS,decode
     original=decode((stock/SCALE).read_bytes())
     scale=decode(data[SCALE])
     assert len(scale)==270
@@ -89,14 +88,18 @@ def test_sprites(stock,data):
         assert len(row)==34 and row[28:]==original[i][28:]
         assert set(row[1::2])<={0,77 if i<135 else 43}
     for start in (0,135):
-        for top,value in ((0,'10'),(30,' 0'),(58,'10'),(83,'20'),(104,'30')):
+        rows=scale[start:start+130]
+        assert all(not any(r[25:28:2]) for r in rows)
+        expected=[0]*130
+        for top,value in ((0,'10'),(32,' 0'),(60,'10'),(85,'20'),(106,'30')):
+            assert rows[top+3][29]
             for col,c in enumerate(value):
-                offset=16*(ord(c)-32)
-                expected=bytes(m for m in pixels()[offset:offset+16] if m) or bytes(10)
-                x=14*col
-                rows=scale[start+top:start+top+10]
-                actual=bytes(sum((64>>i) for i in range(6) if r[x+2*i+1]) for r in rows)
-                assert actual==expected
+                glyph=METER_DIGITS.get(c,bytes(12))
+                assert len(glyph)==12 and not any(glyph[:2]+glyph[-2:])
+                for y,mask in enumerate(glyph[2:10]):
+                    expected[top+y]|=(mask>>2)<<(6*(1-col))
+        actual=[sum(1<<(12-x) for x in range(13) if r[2*x+1]) for r in rows]
+        assert actual==expected
     masks=[]
     for path,frames in ((SLOTS,(1,)),(TYPES,(3,4,5))):
         original=decode((stock/path).read_bytes())
@@ -111,7 +114,7 @@ def test_sprites(stock,data):
             assert set(alpha)=={0,bg or 255}
             masks.append(bytes(a!=bg for a in alpha))
     assert len(set(masks))==1 and sum(masks[0])==27
-    print("Verified both meter scales, ticks, FX masks, opacity and unrelated icons")
+    print("Verified both 6x12 meter scales, two-pixel gaps, ticks, FX masks and unrelated icons")
 
 
 def test(stock):
