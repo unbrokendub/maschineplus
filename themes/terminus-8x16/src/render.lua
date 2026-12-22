@@ -80,6 +80,17 @@ do
             end
         end
     end
+    local function cpuValue(b)
+        local ctx,w=b.udContext,b.CPUValue
+        if not ctx or ctx.blocked or not w then return end
+        local r=ctx.rows[w]
+        local s=text(w)
+        if live(b.CPUWarningIcon) or s=="" then
+            if r then hide(r) end
+        else
+            line(ctx,b.udBar,w,b.udCPUx-40,4,40,"right",0,s)
+        end
+    end
     local function info(ctx,b)
         if not b or not live(b.udBar) then return end
         local p=b.udBar
@@ -101,10 +112,10 @@ do
         right(b.LabelValue,b.udValue or 0,18)
         if live(b.SceneTempoLockIcon) then x=x-21 end
         right(b.CPUTitle,19,5)
-        if live(b.CPUWarningIcon) then
-            x=x-42
-        else
-            right(b.CPUValue,0,10)
+        if b.CPUValue then
+            b.udContext,b.udCPUx,b.udCPU=ctx,x,cpuValue
+            cpuValue(b)
+            if live(b.CPUWarningIcon) or live(b.CPUValue) then x=x-50 end
         end
         if live(b.ScanWheel) then x=x-26 end
         line(ctx,p,b.GroupSoundNumber,0,4,24,"center",18)

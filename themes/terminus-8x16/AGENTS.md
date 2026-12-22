@@ -21,7 +21,7 @@ This checks standalone mode, software version, hostname, exported resource hashe
 python3 deploy.py install
 ```
 
-The installer checks transport, dialogs and the project modification flag before writing. If the project has unsaved changes, ask the owner to save it. Do not switch projects, stop recording or bypass the guard automatically.
+The installer checks transport, dialogs and the project modification flag before writing. It waits up to three minutes for the owner to stop the transport or dismiss a dialog. If the project has unsaved changes, ask the owner to save it. Do not switch projects, stop recording or bypass the guard automatically.
 
 The build reads 37 verified files from Built-in/3.7.3 into a temporary directory. The installer verifies 56 outputs, stages them on the SD card, checks for conflicts again, replaces corresponding files under Custom/3.7.3 and calls `reload_hardware_scripts`. A fallback transfer mode works without tar or base64 on the device.
 

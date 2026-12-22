@@ -237,6 +237,11 @@ for i=1,100 do
     local warning=i%2==1
     info.CPUWarningIcon:setVisible(warning)
     info.CPUValue:setVisible(not warning)
+    if info.udCPU then
+        info:udCPU()
+        local before=control.Screen.ud816.rows[info.CPUValue]
+        assert((before and before.used>0 or false)==not warning)
+    end
     render.update(control)
     local c=control.Screen.ud816
     assert(not c.blocked)

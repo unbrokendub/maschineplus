@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 
 from build import build
 from record import Displays, state
@@ -152,6 +153,28 @@ def transaction(data=None, use_tar=True):
     return '\n'.join(script)+'\n', payload
 
 
+def wait_for_idle(call, clock=time):
+    deadline = clock.monotonic() + 180
+    previous = None
+    while True:
+        t = call('get_transport')
+        pending = []
+        if t['recording']:
+            pending.append('stop recording')
+        elif t['playing']:
+            pending.append('press STOP to stop playback')
+        if call('get_open_dialog')['open']:
+            pending.append('close the open dialog')
+        if not pending:
+            return
+        if pending != previous:
+            print('Waiting for Maschine+. Please ' + ' and '.join(pending) + '.')
+            previous = pending
+        if clock.monotonic() >= deadline:
+            raise SystemExit('Timed out waiting for the device. No files written.')
+        clock.sleep(2)
+
+
 class Device:
     def __init__(self, socket):
         self.socket = str(socket)
@@ -185,9 +208,7 @@ class Device:
         if self.ssh('hostname').strip()!=b'maschine-plus':
             raise RuntimeError('Unexpected SSH host')
         if writing:
-            t = self.call('get_transport')
-            if t['recording'] or t['playing'] or self.call('get_open_dialog')['open']:
-                raise RuntimeError('Stop recording and playback, then close any open dialogs.')
+            wait_for_idle(self.call)
             if self.call('get_project')['modified']:
                 raise RuntimeError('Save the current project and try again.')
         print('Maschine+ 3.7.3 · MCP and SSH connected')

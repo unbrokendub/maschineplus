@@ -132,6 +132,12 @@ def build(stock):
     t=sub(t,'    self.GroupSoundName:setPaletteColorIndex(ColorIndex)','    self.udName=ColorIndex\n    self.GroupSoundName:setPaletteColorIndex(ColorIndex)')
     t=sub(t,'    Label:setPaletteColorIndex(ColorIndex)','    self.udScene=ColorIndex\n    Label:setPaletteColorIndex(ColorIndex)')
     t=re.sub(r'self.LabelValue:setPaletteColorIndex\((\w+)\)',r'self.udValue=\1; self.LabelValue:setPaletteColorIndex(\1)',t)
+    at='    self.CPUValue:setActive(self.ShowCPUMeter and not self.CPUShowWarning)'
+    t=sub(t,at,at+'''
+    if self.udCPU then
+        local ok,err=pcall(self.udCPU,self)
+        if not ok then self.udCPU=nil print("UD816 CPU widget "..tostring(err)) end
+    end''')
     files[info]=t.encode()
     t=(stock/css).read_text()+'\n// Terminus 8x16\n'
     palette=(stock/'stylesheets/Shared/HW/MaschineStudio/Colors.txt').read_text()

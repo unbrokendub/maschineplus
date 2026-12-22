@@ -3,10 +3,38 @@ from pathlib import Path
 import subprocess as sp
 import sys
 import tempfile
-from deploy import INPUTS, KNOWN, unpack_inputs, assemble, transaction, preflight, Device
+from deploy import INPUTS, KNOWN, unpack_inputs, assemble, transaction, preflight, Device, wait_for_idle
+
+
+def test_idle():
+    class Clock:
+        now = 0
+
+        def monotonic(self):
+            return self.now
+
+        def sleep(self, seconds):
+            self.now += seconds
+
+    clock = Clock()
+    def state(op):
+        if op == 'get_transport':
+            return dict(recording=clock.now==0,playing=clock.now<4)
+        assert op == 'get_open_dialog'
+        return dict(open=clock.now==4)
+    wait_for_idle(state,clock)
+    assert clock.now==6
+    try:
+        wait_for_idle(lambda op:dict(recording=False,playing=True,open=True),clock)
+    except SystemExit as exc:
+        assert 'No files written' in str(exc) and clock.now==186
+    else:
+        raise AssertionError('The installer continued during playback')
+    print('Verified automatic resume after stop, dialog close and safe timeout')
 
 
 def test(stock):
+    test_idle()
     raw = b''.join((stock/n).read_bytes() for n in INPUTS)
     data = assemble(raw)
     try:

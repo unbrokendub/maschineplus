@@ -15,7 +15,7 @@ A regular-weight bitmap theme for both displays on Maschine+ in standalone mode.
 ## Install on macOS
 
 1. Double-click **Check-Maschine.command**. If SSH asks you to trust a host key, first verify that the host is your Maschine+. This checks the software version, the resource export and potential conflicts with existing overrides.
-2. Double-click **Install-Terminus.command**. Leave the window open until it says “Terminus installed.” The installer reads 37 original files, builds 56 theme files locally, writes them to `Native Instruments/Maschine Resources/Custom/3.7.3` and requests a UI reload via MCP. Keep the SD card inserted throughout the operation.
+2. Double-click **Install-Terminus.command**. Leave the window open until it says “Terminus installed.” The installer reads 37 original files, builds 56 theme files locally, writes them to `Native Instruments/Maschine Resources/Custom/3.7.3` and requests a UI reload via MCP. Keep the SD card inserted throughout the operation. If recording, playback or a dialog is active, the installer waits up to three minutes and resumes when you clear the reported condition. It never presses STOP or dismisses a dialog for you.
 3. Open PATTERN and SCENE. In BROWSER, scroll through results, select short and long types, and hold SHIFT to see SET ★. Check FILE → RECENT, IDEAS and SONG. In PLUG-IN, scroll a chain of three or more plug-ins in both directions, open the instrument selector and try the ENGINE menu. Check MIXER volume and pan in a test project.
 4. You can turn SSH and MCP off after testing. Leave Custom Resources enabled.
 
