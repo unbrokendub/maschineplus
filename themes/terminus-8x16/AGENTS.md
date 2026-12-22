@@ -4,7 +4,7 @@ Work from this directory. The target is a standalone Maschine+ running 3.7.3. Th
 
 ## SD card edition
 
-For a manual installation, point users to the named ZIP on the [release page](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.0) and [SD-INSTALL.txt](SD-INSTALL.txt). This route requires no Python or device network access. The network instructions below apply only to the optional installer.
+For a manual installation, point users to the named ZIP on the [release page](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.2) and [SD-INSTALL.txt](SD-INSTALL.txt). This route requires no Python or device network access. The network instructions below apply only to the optional installer.
 
 ## Before connecting
 
@@ -85,4 +85,4 @@ After source changes, use `build.build(Path(stock))` to review the resulting fil
 
 ## Packaging for maintainers
 
-Run `python3 package_sd.py --version 1.0.0 --stock "$stock"` with the intended theme version. The script writes the ZIP and its checksum under ignored `state/releases/`. It assembles only the files in the approved manifest. Compare each payload file with the tested build, run the package test and verify the checksum before publication. Keep the assembled files out of Git. When the owner requests publication, attach the ZIP and checksum to a GitHub Release targeting the matching source commit. Update the versioned download links for the new release.
+Run `python3 package_sd.py --version 1.0.2 --stock "$stock"` with the intended theme version. The script writes the ZIP and its checksum under ignored `state/releases/`. It assembles only the files in the approved manifest. Compare each payload file with the tested build, run the package test and verify the checksum before publication. Keep the assembled files out of Git. When the owner requests publication, attach the ZIP and checksum to a GitHub Release targeting the matching source commit. Update the versioned download links for the new release.

@@ -6,7 +6,7 @@ A regular-weight bitmap theme for both displays on Maschine+ in standalone mode.
 
 ## Install by SD card
 
-**[Download Terminus-8x16-v1.0.0-MaschinePlus-3.7.3.zip](https://github.com/unbrokendub/maschineplus/releases/download/terminus-8x16-v1.0.0/Terminus-8x16-v1.0.0-MaschinePlus-3.7.3.zip)** · [Release notes and checksum](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.0)
+**[Download Terminus-8x16-v1.0.2-MaschinePlus-3.7.3.zip](https://github.com/unbrokendub/maschineplus/releases/download/terminus-8x16-v1.0.2/Terminus-8x16-v1.0.2-MaschinePlus-3.7.3.zip)** · [Release notes and checksum](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.2)
 
 This ready-to-copy package requires no Python, Terminal, SSH or MCP setup. Choose the named asset on the release page. GitHub's automatic source archives contain the developer tools.
 
@@ -56,7 +56,7 @@ python3 deploy.py install
 
 The theme covers common headers, status text, encoder labels, selected lists and menus, settings and channel tiles, the mixer, pad labels and parts of IDEAS. The CPU overload indicator remains visible while the surrounding text uses the bitmap font. The plug-in strip uses three columns, or two for larger thumbnails and longer names. Only a subset of device states has been tested. The selected row can briefly appear blank during browser filter changes. Short transitions between captured frames can still be missed.
 
-The current source build adds pixel-aligned MIXER scales and compact 12×12 FX badges on MIXER and PLUG-IN. Only the scale digits use native 6×12 Terminus cells. The 5×8 digit shapes leave two clear pixels before each tick. Tick positions and mute contrast stay unchanged. The large PLUG-IN title uses two pixels per source pixel on each axis. It replaces the logo on the right with the module name on a dark background, leaving room for the preset list. If the name needs more than three lines or contains unsupported characters, the original logo or name is shown. These changes are newer than the v1.0.0 SD download.
+MIXER and PLUG-IN use compact 12×12 FX badges. The MIXER volume scales use native 6×12 Terminus digits. The 5×8 digit shapes leave two clear pixels before each tick. Tick positions and mute contrast stay unchanged. The large PLUG-IN title uses two pixels per source pixel on each axis. It replaces the logo on the right with the module name on a dark background, leaving room for the preset list. If the name needs more than three lines or contains unsupported characters, the original logo or name is shown.
 
 The on-screen keyboard uses 8×16 glyphs inside the native selection borders. Long names scroll to show the cursor. Save prompts and confirmation dialogs use centered bitmap text when the entire message fits. Password fields keep native rendering.
 
