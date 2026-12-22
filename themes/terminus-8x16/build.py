@@ -7,9 +7,10 @@ def sub(s,old,new):
     if s.count(old)!=1:raise RuntimeError('Expected once: '+old)
     return s.replace(old,new)
 def build(stock, approved=None):
-    from tiles import buttons
+    from tiles import buttons, sprites
     approved=approved or {}
     files=dict(buttons(stock, approved))
+    files.update(sprites(stock, approved))
     ctrl='Scripts/Maschine/MaschineStudio/MaschineStudioController.lua'
     sc='Scripts/Shared/Components/ScreenMaschine.lua'
     info='Scripts/Shared/Components/InfoBarStudio.lua'
@@ -18,6 +19,7 @@ def build(stock, approved=None):
     timer='function MaschineStudioController:onControllerTimer()'
     ctrltext=sub(ctrltext,timer,sub((src/'render.lua').read_text(),'    -- LISTS',(src/'dynamic.lua').read_text()+'\n'+(src/'lists.lua').read_text())+'\n'+timer)
     ctrltext=sub(ctrltext,timer,'''MaschineStudioController.udPaint = UD816.update
+MaschineStudioController.udModuleTitle = UD816.moduleTitle
 
 '''+timer)
     # Read meters and parameter labels after the native timer callbacks.
@@ -201,7 +203,14 @@ function TextInputPage:makeLabelRow(characters, id)''')
         name='Maschine/HW/MH1071/UD816/c%d.png'%k
         files['pictures/'+name]=make(color,approved.get('pictures/'+name))
         t+='Label.UD816Glyph[udink=c%d] { image: url("%s"); animations: %d; }\n'%(k,name,len(chars))
-    for k in range(len(chars)):t+='Label.UD816Glyph[udframe=g%d] { animation-index: %d; }\n'%(k,k)
+    title='Maschine/HW/MH1071/UD816/title.png'
+    files['pictures/'+title]=make('ffffff',approved.get('pictures/'+title),scale=2)
+    t+=f'Label.UD816Title {{ width: 16; height: 32; margin: 0; outer-margin: 0; background-color: no; z-index: 18; image: url("{title}"); animations: {len(chars)}; }}\n'
+    for k in range(len(chars)):
+        t+=f'Label.UD816Glyph[udframe=g{k}], Label.UD816Title[udframe=g{k}] {{ animation-index: {k}; }}\n'
+    for device in ('Studio','MK3'):
+        for external in ('true','false'):
+            t+=f'Bar#ControlPage{device}ScreenRight Label#SoundInfo[IsExternalModule={external}][HasText=true][udmask=on] {{ foreground-color: no; }}\n'
     t+='Button#Button7[FavoritesFilter=false][udmask=on] { foreground-color: no; }\n'
     for suffix in ('',':selected'):
         t+='Vector<Label>#GroupList[udgroup=on] Label.GroupListItem'+suffix+' { foreground-color-palette: no; foreground-color: no; }\n'

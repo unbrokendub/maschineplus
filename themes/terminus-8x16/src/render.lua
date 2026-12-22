@@ -43,10 +43,11 @@ do
         end
         if s=="" or s:find("[^ -\127]") then return end
         local origin,source=x,s
-        local n=floor(width/8)
+        local advance=ctx.large and 16 or 8
+        local n=floor(width/advance)
         if #s>n then s=n>3 and (s:sub(1,n-2).."..") or s:sub(1,n) end
-        if align=="center" then x=x+floor((width-#s*8)/2)
-        elseif align=="right" then x=x+width-#s*8 end
+        if align=="center" then x=x+floor((width-#s*advance)/2)
+        elseif align=="right" then x=x+width-#s*advance end
         if not r then
             r={w=w,used=0,cells={}}
             ctx.rows[w]=r
@@ -66,14 +67,14 @@ do
                 local l=NI.GUI.insertLabel(parent,"UD816_"..nextId)
                 c={label=l}
                 r.cells[i]=c
-                l:style("","UD816Glyph")
+                l:style("",ctx.large and "UD816Title" or "UD816Glyph")
                 l:setNoAlign(true)
             end
             local l=c.label
             if c.ink~=ink then l:setAttribute(Ink,inks[ink] or "c"..ink) c.ink=ink end
             local code=s:byte(i)-32
             if c.code~=code then l:setAttribute(Frame,frames[code]) c.code=code end
-            local col=x+(i-1)*8
+            local col=x+(i-1)*advance
             if c.x~=col or c.y~=y then l:setPos(col,y) c.x=col c.y=y end
             if i>r.used then l:setVisible(true) end
         end
@@ -250,6 +251,9 @@ do
         end
     end
     local function extra(ctx,sc,page)
+        if page.PluginBar and page.SoundInfoLabel and not page.GrooveOverviewVisible then
+            line(ctx,sc.ScreenRight.DisplayBar,page.SoundInfoLabel,21,4,443,"right",0)
+        end
         if page.Name=="TextInputPage" or page.Name=="SaveDialogPageStudio" or page.Name=="ModalDialogPage" then
             dialog(ctx,sc,page)
         elseif page.UserChordInfoLabel then

@@ -1,6 +1,6 @@
 # Terminus 8×16 for Maschine+
 
-A regular-weight bitmap theme for both displays on Maschine+ in standalone mode. Each character occupies an 8×16 pixel cell. The installer writes UI overrides to **Custom Resources** on the SD card. It leaves projects, samples, firmware and built-in resources unchanged.
+A regular-weight bitmap theme for both displays on Maschine+ in standalone mode. Most characters occupy an 8×16 pixel cell. The installer writes UI overrides to **Custom Resources** on the SD card. It leaves projects, samples, firmware and built-in resources unchanged.
 
 **Compatibility** — standalone Maschine+ software 3.7.3 only. Try the theme outside a live set. For automation, see [AGENTS.md](AGENTS.md).
 
@@ -32,8 +32,8 @@ Use this alternative to build from a matching [resource export](inputs.json) and
 ### Install on macOS
 
 1. Double-click **Check-Maschine.command**. If SSH asks you to trust a host key, first verify that the host is your Maschine+. This checks the software version, the resource export and potential conflicts with existing overrides.
-2. Double-click **Install-Terminus.command**. Leave the window open until it says “Terminus installed.” The installer reads 39 original files, builds 59 theme files locally, writes them to `Native Instruments/Maschine Resources/Custom/3.7.3` and requests a UI reload via MCP. Keep the SD card inserted throughout the operation. If recording, playback or a dialog is active, the installer waits up to three minutes and resumes when you clear the reported condition. It never presses STOP or dismisses a dialog for you.
-3. Open PATTERN and SCENE. In BROWSER, scroll through results, select short and long types, and hold SHIFT to see SET ★. Check FILE → RECENT, IDEAS and SONG. In PLUG-IN, scroll a chain of three or more plug-ins in both directions, open the instrument selector and try the ENGINE menu. Check MIXER volume and pan in a test project.
+2. Double-click **Install-Terminus.command**. Leave the window open until it says “Terminus installed.” The installer reads 42 original files, builds 63 theme files locally, writes them to `Native Instruments/Maschine Resources/Custom/3.7.3` and requests a UI reload via MCP. Keep the SD card inserted throughout the operation. If recording, playback or a dialog is active, the installer waits up to three minutes and resumes when you clear the reported condition. It never presses STOP or dismisses a dialog for you.
+3. Open PATTERN and SCENE. In BROWSER, scroll through results, select short and long types, and hold SHIFT to see SET ★. Check FILE → RECENT, IDEAS and SONG. In PLUG-IN, scroll a chain of three or more plug-ins in both directions, open the instrument selector and try the ENGINE menu. Check MIXER volume, pan, scale numbers and FX badges on a test sound.
 4. In FILE → SAVE AS, check the content selector and the name prompt. Try a few letters, SPACE and BACKSPACE. Choose CANCEL to leave without saving.
 5. You can turn SSH and MCP off after testing. Leave Custom Resources enabled.
 
@@ -55,6 +55,8 @@ python3 deploy.py install
 ## Coverage and limits
 
 The theme covers common headers, status text, encoder labels, selected lists and menus, settings and channel tiles, the mixer, pad labels and parts of IDEAS. The CPU overload indicator remains visible while the surrounding text uses the bitmap font. The plug-in strip uses three columns, or two for larger thumbnails and longer names. Only a subset of device states has been tested. The selected row can briefly appear blank during browser filter changes. Short transitions between captured frames can still be missed.
+
+The current source build adds pixel-aligned MIXER scales and compact 12×12 FX badges on MIXER and PLUG-IN. The scale preserves the original tick positions and mute contrast. The large PLUG-IN title uses two pixels per source pixel on each axis. It replaces the logo on the right with the module name on a dark background, leaving room for the preset list. If the name needs more than three lines or contains unsupported characters, the original logo or name is shown. These changes are newer than the v1.0.0 SD download.
 
 The on-screen keyboard uses 8×16 glyphs inside the native selection borders. Long names scroll to show the cursor. Save prompts and confirmation dialogs use centered bitmap text when the entire message fits. Password fields keep native rendering.
 

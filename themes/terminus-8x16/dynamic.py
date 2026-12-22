@@ -14,6 +14,19 @@ def patch(files,stock,sub):
         end)''')
     src=sub(src,'        WidgetHelper.VectorCenterOnItem(self.PresetList, FocusItem)','''        WidgetHelper.VectorCenterOnItem(self.PresetList, FocusItem)
         if self.udRefresh then self.udRefresh(self) end''')
+    # Render before NI requests a logo from disk. Keep the 240 px native
+    # name column in the layout even when it contains no text.
+    at='    local Id, Name, PicturePath = SlotStackStudio.getPluginInfo(SlotIndex)'
+    src=sub(src,at,at+'''
+    if self.Controller.udModuleTitle and self.Controller.udModuleTitle(self, Id and Name) then
+        return nil, "", ""
+    end''')
+    at='        Logo = self:getFocusChannelLogo()'
+    src=sub(src,at,'''        if self.Controller.udModuleTitle then self.Controller.udModuleTitle(self) end
+'''+at)
+    at='            setChannelIconActive(self, false)'
+    src=sub(src,at,'''            if self.Controller.udModuleTitle then self.Controller.udModuleTitle(self) end
+'''+at)
     files[control]=src.encode()
     cap='Scripts/Shared/Components/CapacitiveOverlayList.lua'
     src=sub((stock/cap).read_text(),'        Label:setText(Text)','''        local bitmap=not (self.ud816 and self.ud816.blocked) and Text and not Text:find("[^ -~]")

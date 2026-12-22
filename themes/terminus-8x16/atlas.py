@@ -43,10 +43,13 @@ def pixels():
         assert len(rows)==16
         out.extend(rows)
     return bytes(out)
-def make(color, approved=None):
+def make(color, approved=None, scale=1):
     rgb=bytes.fromhex(color)
-    rows=b''.join(b'\0'+b''.join(rgb+b'\xff' if row&(128>>i) else bytes(4) for i in range(8)) for row in pixels())
-    return png(u32(8)+u32(16*len(chars))+bytes([8,6,0,0,0]),rows,approved)
+    rows=bytearray()
+    for mask in pixels():
+        line=b''.join((rgb+b'\xff' if mask&(128>>i) else bytes(4))*scale for i in range(8))
+        rows.extend((b'\0'+line)*scale)
+    return png(u32(8*scale)+u32(16*scale*len(chars))+bytes([8,6,0,0,0]),bytes(rows),approved)
 
 def keyboard(approved=None):
     """Keep 8x16 pixels centered inside each 18x20 native key."""

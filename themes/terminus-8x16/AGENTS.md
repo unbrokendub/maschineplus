@@ -27,7 +27,7 @@ python3 deploy.py install
 
 The installer checks transport, dialogs and the project modification flag before writing. It waits up to three minutes for the owner to stop the transport or dismiss a dialog. If the project has unsaved changes, ask the owner to save it. Do not switch projects, stop recording or bypass the guard automatically.
 
-The build reads 39 verified files from Built-in/3.7.3 into a temporary directory. The installer verifies 59 outputs, stages them on the SD card, checks for conflicts again, replaces corresponding files under Custom/3.7.3 and calls `reload_hardware_scripts`. A fallback transfer mode works without tar or base64 on the device.
+The build reads 42 verified files from Built-in/3.7.3 into a temporary directory. The installer verifies 63 outputs, stages them on the SD card, checks for conflicts again, replaces corresponding files under Custom/3.7.3 and calls `reload_hardware_scripts`. A fallback transfer mode works without tar or base64 on the device.
 
 Leave unknown hashes untouched and report the exact path. Never add third-party overrides to the trusted file list. If the reload fails after writing, distinguish a completed SD update from a missing MCP confirmation. The owner can press ADVANCED → Custom Resources → RELOAD. If power was interrupted, preserve `.ud816-stage` until the previous files and backup have been reviewed.
 
@@ -38,7 +38,8 @@ Run `python3 deploy.py check` to recheck compatibility. A passing check alone do
 - First entry into PATTERN and SCENE, IDEAS with a pattern, SHIFT and SONG.
 - BROWSER with short and long types, a product change, scrolling and SET ★.
 - FILE → RECENT and PLUG-IN in both directions. Check instrument format, ENGINE, bypass, the final add slot and chains longer than two plug-ins. Check the status text during naturally occurring CPU warnings. Do not deliberately overload the device.
-- MIXER volume and pan on a test sound.
+- MIXER volume, pan, normal and muted scales and FX badges on a test sound. Compare bypass colors with the PLUG-IN strip.
+- PLUG-IN titles on the right with short, long and hosted names. Check that the preset list stays clear and the title disappears on CHANNEL and the add slot.
 - FILE → SAVE AS, content type, the name prompt, both letter rows, digits, punctuation, SPACE, BACKSPACE and CANCEL. Use a disposable name. Verify the cursor at the end of long text. Do not confirm an overwrite. Avoid password screens during capture.
 
 Images stay in `state/`. Never publish them. With ImageMagick 7 available, replace HHMMSS with the capture identifier printed by record.py.

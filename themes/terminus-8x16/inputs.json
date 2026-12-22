@@ -59,6 +59,14 @@
     21814,
     "c36129a61359dd2d9951414108ccd0b9a11b1befab3851d3d9fc259ea42e92b0"
   ],
+  "pictures/Maschine/HW/Studio/MixerPages/mp_bg_scale.png": [
+    578,
+    "ced57ae6821a22ce5b031e431e8d4546495ecd62a65b7b9b5057bc7b9e662227"
+  ],
+  "pictures/Maschine/HW/Studio/MixerPages/mp_button_SlotIcons.png": [
+    302,
+    "b1ba8eb4ba10b16b68ce0b48f5d236e60437f12f6970da27e7b2486111f18caa"
+  ],
   "pictures/Shared/HW/Components/Buttons/Control/TILE_Groove.png": [
     2596,
     "d5f57e043d686b5ef946ea4ca2e56d3dda95242e281d790ae3c122affdc29326"
@@ -142,6 +150,10 @@
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_Update.png": [
     2589,
     "bf307d00369b5d0c2970d4e7e9036c3ee0b12d3830d49e6bcb5c4f2f94acc820"
+  ],
+  "pictures/Shared/HW/Studio/ControlPages/cp_itemType.png": [
+    1447,
+    "86c95afe25959856380307669afc76bc4ff5765f19abd4c7a002b3be5714984a"
   ],
   "stylesheets/Maschine/HW/MaschineStudio/Panels/InfoBar.txt": [
     412,

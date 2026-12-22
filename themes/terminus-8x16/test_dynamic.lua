@@ -18,7 +18,7 @@ local function widget(value)
         setVisible=function(self,v) self.visible=v end,
         setAttribute=function(self,k,v) self[k]=v end,
         setPos=function(self,x,y) self.x,self.y=x,y end,
-        setAlign=function() end,style=function() end,setNoAlign=function() end,
+        setAlign=function() end,style=function(self,_,s) self.styleName=s end,setNoAlign=function() end,
         getOuterMargin=function() return {getTop=function()return 9 end} end,
         getNumFullyVisibleItems=function() return 8 end,
         setItemOffset=function(self,first) self.first=first end
@@ -317,6 +317,70 @@ items[5]=nil
 stack:update(false)
 assert(stack.udWidth==160 and not stack.udNames[4] and not stack.udPictures[4])
 print("Verified picture reuse, hosted artwork and chain shrink")
+
+-- Run the generated right-display hooks against the original column layout.
+do
+    local src=read("state/release/Scripts/Shared/Pages/ControlPageStudio.lua")
+    local function method(name)
+        return assert(src:match("function ControlPageStudio:"..name.."%([^\n]*%).-\nend\n"))
+    end
+    local id,title,plugins,reads=1,"Kick",true,0
+    local function noop() end
+    local env=setmetatable({
+        ControlPageStudio={}, getApplyButtonState=function()return false end,
+        MaschineHelper={isShowingPlugins=function()return plugins end},
+        SlotStackStudio={getPluginInfo=function()return id,title,"preset" end},
+        App={getWorkspace=function()return {getModulesVisibleParameter=noop} end},
+        ResourceHelper={getLogo=function()reads=reads+1 return "" end,getColor=noop}
+    },{__index=_G})
+    assert(load(method("getFocusPluginLogoAndColor")..method("updateRightDisplay"),"control","t",env))()
+    local bg={resetPicture=noop,resetBGColor=noop,setBGColor=noop,
+        getStringProperty=function()return "no" end,getColorProperty=noop,
+        setPicture=function(self,pic) self.picture=pic end}
+    local p=setmetatable({Controller={udModuleTitle=render.moduleTitle},
+        PluginBG=bg,PluginBar=widget(),SlotStack={update=function() return true end},
+        PluginName={setText=function(self,s)self.value=s end},
+        getFocusChannelLogo=function()return "channel" end},{__index=env.ControlPageStudio})
+    local function row(i)
+        local ctx=p.udTitleRows
+        return ctx.rows[ctx.virtual[i]]
+    end
+    p:updateRightDisplay(true)
+    assert(p.PluginName.value=="" and row(1).value=="KICK" and row(1).y==56)
+    assert(row(1).cells[1].label.styleName=="UD816Title")
+    assert(row(1).cells[1].label.x==88 and row(1).cells[4].label.x==136)
+    id,title=99,"Transient Master"
+    p:updateRightDisplay(true)
+    assert(row(1).value=="TRANSIENT" and row(2).value=="MASTER" and row(2).y==72)
+    title=string.rep("a",42)
+    p:updateRightDisplay(true)
+    assert(row(3).used==14 and row(3).x==8 and row(3).y==88)
+    local peak=cells
+    for i=1,1000 do
+        title=i%2==0 and "Bite" or "Transient Master"
+        p:updateRightDisplay(false)
+    end
+    assert(cells==peak and reads==0 and row(1).value=="BITE" and row(2).used==0 and row(3).used==0)
+    plugins=false
+    p:updateRightDisplay(true)
+    assert(bg.picture=="channel" and row(1).used==0)
+    plugins=true
+    for _,native in ipairs({"Réverb",string.rep("a",43),""}) do
+        title=native
+        p:updateRightDisplay(true)
+        assert(p.PluginName.value==native and row(1).used==0)
+    end
+    assert(reads==3)
+    id,title=nil,""
+    p:updateRightDisplay(true)
+    assert(row(1).used==0 and p.PluginName.value=="")
+    id,title=99,"Bite"
+    row(1).cells[1].label.setAttribute=function() error("simulated title failure") end
+    row(1).cells[1].code=nil
+    p:updateRightDisplay(true)
+    assert(p.udTitleRows.blocked and p.PluginName.value=="Bite" and not row(1).cells[1].label.visible)
+    print("Verified internal, hosted and empty titles, channel mode, bounded reuse and native recovery")
+end
 
 -- Vector callbacks invalidate names, while peak updates do not need a reload.
 local v=mixer.SoundVector

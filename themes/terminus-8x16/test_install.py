@@ -56,7 +56,7 @@ def test_png(stock, data):
             count+=1
         else:
             assert old==new==value
-    assert count==43
+    assert count==47
     from atlas import pixels
     keys=data["pictures/Maschine/HW/MH1071/UD816/keys.png"]
     head,raw,_=decoded(keys)
@@ -69,7 +69,49 @@ def test_png(stock, data):
             row=bytes(21)+b"".join(bytes([255 if bits & (128>>x) else 0])*4 for x in range(8))+bytes(20)
             assert raw[pos:pos+73]==row
     print("Verified 95 keyboard frames at 8x16 with exact transparent padding")
+    head,raw,_=decoded(data["pictures/Maschine/HW/MH1071/UD816/title.png"])
+    assert struct.unpack_from(">II",head,16)==(16,3072)
+    for i,mask in enumerate(pixels()):
+        row=b'\0'+b''.join(bytes([255 if mask & (128>>x) else 0])*8 for x in range(8))
+        assert raw[130*i:130*(i+1)]==row*2
+    print("Verified exact 2x title pixels for every frame")
+    test_sprites(stock,data)
     print('Verified compact and portable PNGs, identical pixels and hash selection')
+
+
+def test_sprites(stock,data):
+    from tiles import SCALE,SLOTS,TYPES,decode
+    from atlas import pixels
+    original=decode((stock/SCALE).read_bytes())
+    scale=decode(data[SCALE])
+    assert len(scale)==270
+    for i,row in enumerate(scale):
+        assert len(row)==34 and row[28:]==original[i][28:]
+        assert set(row[1::2])<={0,77 if i<135 else 43}
+    for start in (0,135):
+        for top,value in ((0,'10'),(30,' 0'),(58,'10'),(83,'20'),(104,'30')):
+            for col,c in enumerate(value):
+                offset=16*(ord(c)-32)
+                expected=bytes(m for m in pixels()[offset:offset+16] if m) or bytes(10)
+                x=14*col
+                rows=scale[start+top:start+top+10]
+                actual=bytes(sum((64>>i) for i in range(6) if r[x+2*i+1]) for r in rows)
+                assert actual==expected
+    masks=[]
+    for path,frames in ((SLOTS,(1,)),(TYPES,(3,4,5))):
+        original=decode((stock/path).read_bytes())
+        rows=decode(data[path])
+        assert len(rows)==len(original)
+        for i,row in enumerate(rows):
+            if i//12 not in frames or i%12 not in range(2,10):
+                assert row==original[i]
+        for f in frames:
+            alpha=b''.join(row[3::4] for row in rows[12*f+2:12*f+10])
+            bg=original[12*f+1][7]
+            assert set(alpha)=={0,bg or 255}
+            masks.append(bytes(a!=bg for a in alpha))
+    assert len(set(masks))==1 and sum(masks[0])==27
+    print("Verified both meter scales, ticks, FX masks, opacity and unrelated icons")
 
 
 def test(stock):

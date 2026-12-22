@@ -24,6 +24,49 @@
     local function mappedName(s)
         return s and s~="" and not s:find("[^ -~]")
     end
+    -- This context belongs only to the 240 px title column. Reuse up to
+    -- three rows and never touch them from the controller timer.
+    local function drawTitle(ctx,parent,name)
+        ctx.tick=ctx.tick+1
+        local lines={}
+        if mappedName(name) and #name<=44 then
+            local s=name:upper():gsub(" +"," "):match("^ *(.-) *$")
+            while #s>0 and #lines<3 do
+                local n=#s
+                if n>14 then
+                    local space=s:sub(1,15):match(".*() ")
+                    n=space and space-1 or 14
+                end
+                lines[#lines+1]=s:sub(1,n)
+                s=s:sub(n+1):gsub("^ +","")
+            end
+            if #s>0 then lines={} end
+        end
+        for i,s in ipairs(lines) do
+            virtual(ctx,i,parent,0,72-16*#lines+32*(i-1),240,"center",0,s)
+        end
+        finish(ctx)
+        return #lines>0
+    end
+    function UD816.moduleTitle(page,name)
+        local ctx=page.udTitleRows
+        if not ctx then
+            if not name or name=="" then return false end
+            ctx={rows={},tick=0,large=true}
+            page.udTitleRows=ctx
+        end
+        if ctx.blocked then return false end
+        if ctx.name==name then return ctx.drawn end
+        local ok,drawn=pcall(drawTitle,ctx,page.PluginBar,name)
+        if not ok then
+            ctx.blocked=true
+            clear(ctx)
+            print("UD816 title fallback "..tostring(drawn))
+            return false
+        end
+        ctx.name,ctx.drawn=name,drawn
+        return drawn
+    end
     local function ideaLayout(ctx,page)
         local song=NI.DATA.StateHelper.getFocusSong(App)
         if not song then return end

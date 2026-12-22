@@ -20,7 +20,8 @@
     "5cb56b11e713c40a8a0f3af363450e9b00846f76e607bef8db95d017122b4417",
     "fe2b6e20579ae122be8232bd3c70ebb131be1bc239a4bf49775e5e1ac1db2b7b",
     "9c968eb1d23ab7c4364d674a56880fdb44b63778744a2d81c50f34ffbc0d4840",
-    "5c25153efc49734ca8a9397630889d78ad083210d0438c88bbc2ca737c1957b7"
+    "5c25153efc49734ca8a9397630889d78ad083210d0438c88bbc2ca737c1957b7",
+    "77b1ba7e102ef20097cd013c0d420e366b285ce0ead100404cfb360b26d32907"
   ],
   "Scripts/Maschine/MaschineStudio/Pages/ModulePageStudio.lua": [
     "85b4c7fff22f06abb462e4c20fe7642c3ed73b19aff4e45921223dd8ff619c67",
@@ -64,7 +65,8 @@
   ],
   "Scripts/Shared/Pages/ControlPageStudio.lua": [
     "d4cdd451e33917699bb432827300289ac291f6c3ef1a67f91a30d32b1921e1f2",
-    "e5e584bd67f7b92b5d8e761bfeadc70d6c294dd651cbe657b5fc3fa53897c83c"
+    "e5e584bd67f7b92b5d8e761bfeadc70d6c294dd651cbe657b5fc3fa53897c83c",
+    "a961c73e9661960af63c00a44d421800856d5d7c6b728ecabc065fe5c3805717"
   ],
   "Scripts/Shared/Pages/Dialogs/ModalDialogPage.lua": [
     "be1f997738918beed7e5c81c19ca34d9ba9470474ddf74d69fbcb76a00faa434"
@@ -184,6 +186,18 @@
     "0ab1481868a029bb66a93cbbdf65fca3a1fff15a41aeb31479777719855e45ac",
     "956451ca2cc3ae2190637cbae18d177fe331125074c17ef43f2d6b1f18569fe2"
   ],
+  "pictures/Maschine/HW/MH1071/UD816/title.png": [
+    "187cbf18c9d67cd000abe32b08647e769a97c62a365d24bd51311d9e63c19e3f",
+    "9d088d26dc68380cf452de2903d3b07c5e7f19ca2128535d7b979a405ffb34a1"
+  ],
+  "pictures/Maschine/HW/Studio/MixerPages/mp_bg_scale.png": [
+    "687e0c06326f6cab4ab8430c6edd2ab4dfa13d4c48906503f9d035cc5a0b4503",
+    "d685ed7b0cab69402f3609cf1f86fea1fa1a9c1e9cc1ce3635d30fe703ad092b"
+  ],
+  "pictures/Maschine/HW/Studio/MixerPages/mp_button_SlotIcons.png": [
+    "28dbb86c76faf12f05c81dc4024317a744ba25b0d189d080edae068943e8e43f",
+    "98f79055ddb3186e5607334f1e28151d8b035420176a231dd347d4bfead5cdce"
+  ],
   "pictures/Shared/HW/Components/Buttons/Control/TILE_Groove.png": [
     "f83c4a88748ee5406ee6772758e630232bbe6c0b0d87c01edff7197468f45063",
     "4b7359c1514b7ac65c7a6b820ab63987dc0776d66bb459911e1762422b7dc13a",
@@ -289,6 +303,10 @@
     "277c1eb1c9509d01c4496ed050d405a1805848d6f9966ef675b8dbe25d0cfd3d",
     "42aa3188187ec16177e663feeaeb4520391bd8b59fa7a8cbdde1d9473f3763ab"
   ],
+  "pictures/Shared/HW/Studio/ControlPages/cp_itemType.png": [
+    "e89c89141e558817d4e93b55014d962f114fef60558921360bc309d1b988724b",
+    "2cbaa0daf22da7e9a8bf6cda3b21a74024ba4ce6cf88c7b1071e4584acf4c39c"
+  ],
   "stylesheets/Maschine/HW/MaschineStudio/Panels/InfoBar.txt": [
     "133a5bde685ba2cf0dcbd42b639bae196a970e95de0287412bb1ac22b203686e",
     "83d95458cc5cd194b74dfbc8b72e096f103260274ff0d4c3179fe424790c2674",
@@ -298,6 +316,7 @@
     "5b81980b34c840f55bab9b3128fe09ff8eeefacec703b16a1117a365c67aab40",
     "e28a32361642a80622cd0b1766f1eca936a96c47246756645c2acae1114bc6a7",
     "3087ddc510fe8da138c94fad490081c5ecc3962ec7ebdb02cf11089d76cc8b8c",
-    "310c7b77c07c22f0eff869cd77e1856b9e69bebc1899f018e2d40a36021b99d1"
+    "310c7b77c07c22f0eff869cd77e1856b9e69bebc1899f018e2d40a36021b99d1",
+    "48aa2eb5eefe5a1777683066135583eb47a7d603677baa1e241dee484bea3d22"
   ]
 }
