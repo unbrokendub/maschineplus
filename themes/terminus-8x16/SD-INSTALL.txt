@@ -1,0 +1,68 @@
+Terminus 8x16 for Maschine+
+SD card edition for standalone software 3.7.3 only
+
+The folder to copy is 3.7.3. You do not need Python, a terminal, SSH or MCP.
+The device loads the included UI files through Custom Resources.
+
+INSTALL
+
+1. Check that the Maschine+ software version is 3.7.3. Save your project,
+   stop playback and recording, then power down before removing the SD card.
+
+2. Open the card on a computer. Go to this folder, creating it if needed.
+
+   Native Instruments/Maschine Resources/Custom/
+
+3. If there is no 3.7.3 folder there, copy the extracted 3.7.3 folder into
+   Custom. You should now have these three folders on the card.
+
+   Native Instruments/Maschine Resources/Custom/3.7.3/Scripts/
+   Native Instruments/Maschine Resources/Custom/3.7.3/pictures/
+   Native Instruments/Maschine Resources/Custom/3.7.3/stylesheets/
+
+   Leave Built-in alone. Do not copy the ZIP or this instruction file.
+   Check that the path contains 3.7.3 only once.
+
+   If Custom/3.7.3 already exists, back it up on your computer first.
+   For a clean test, move the original folder off the card and copy the
+   supplied folder into its place. This temporarily disables your other
+   3.7.3 overrides. If you want to keep them active, merge only individual
+   files that do not conflict. Cancel any folder replacement prompt.
+   SHA256SUMS.txt lists the shipped paths for comparison.
+
+4. Eject the card, insert it into Maschine+ and power on. Open ADVANCED,
+   select Custom Resources, turn it on and press RELOAD. Leave it enabled.
+
+5. Check PLUG-IN and FILE > SAVE AS. Try entering a few characters and
+   press CANCEL to leave without saving. Test outside a live set first.
+
+REMOVE OR RECOVER
+
+To return to the stock interface temporarily, turn off Custom Resources.
+This also disables any other custom UI resources.
+
+For permanent removal, power off and put the SD card in your computer.
+If you installed into an empty location, move the theme's 3.7.3 folder
+off the card. If you made a backup, restore it. If you merged files,
+remove only unchanged theme files listed in SHA256SUMS.txt and restore
+any originals from backup. Keep unrelated files and other versions.
+
+If the UI will not open, use the same powered-off SD card procedure.
+After a software update, wait for a compatible release. Do not rename
+this folder to match another version.
+
+CREDITS AND LIMITS
+
+This independent display theme includes modified UI resources derived
+from Native Instruments Maschine+ 3.7.3. It does not include firmware,
+projects, samples or the full resource export. Native Instruments does
+not maintain this project.
+
+The bitmap glyphs come from Terminus Font by Dimitar Toshkov Zhekov.
+See OFL.txt for the font license. That license applies to the font.
+
+Some views and unsupported characters retain the original text. During
+a browser filter change, the selected row can briefly appear blank.
+Password fields use the original rendering.
+
+https://github.com/unbrokendub/maschineplus

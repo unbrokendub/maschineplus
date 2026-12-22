@@ -1,6 +1,10 @@
 # Agent guide for Terminus 8×16
 
-Work from this directory. The target is a standalone Maschine+ running 3.7.3. The build uses the owner's export. Installation requires Python 3.9+, OpenSSH and local network access. Keep the system partitions and built-in resources unchanged.
+Work from this directory. The target is a standalone Maschine+ running 3.7.3. The build uses the owner's export. The network installer requires Python 3.9+, OpenSSH and local network access. Keep the system partitions and built-in resources unchanged.
+
+## SD card edition
+
+For a manual installation, point users to the named ZIP on the [release page](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.0) and [SD-INSTALL.txt](SD-INSTALL.txt). This route requires no Python or device network access. The network instructions below apply only to the optional installer.
 
 ## Before connecting
 
@@ -65,6 +69,7 @@ resources="/path/to/Native Instruments/Maschine Resources"
 stock="$resources/Built-in/3.7.3"
 python3 deploy.py build --stock "$stock"
 python3 test_install.py "$stock"
+python3 test_package.py "$stock"
 python3 test_record.py
 lua test_render.lua
 lua test_dynamic.lua
@@ -76,3 +81,7 @@ python3 scan_ui.py "$resources"
 See [PERFORMANCE.md](PERFORMANCE.md) for benchmark scope and the device acceptance procedure.
 
 After source changes, use `build.build(Path(stock))` to review the resulting files. Update `versions.json` only for verified builds. Keep past release hashes for upgrade and removal. Keep `state`, `audit`, `release`, exports and local mods out of Git. Check the index for unexpected files and secrets before committing. Keep all repository content in English.
+
+## Packaging for maintainers
+
+Run `python3 package_sd.py --version 1.0.0 --stock "$stock"` with the intended theme version. The script writes the ZIP and its checksum under ignored `state/releases/`. It assembles only the files in the approved manifest. Compare each payload file with the tested build, run the package test and verify the checksum before publication. Keep the assembled files out of Git. When the owner requests publication, attach the ZIP and checksum to a GitHub Release targeting the matching source commit. Update the versioned download links for the new release.
