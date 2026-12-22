@@ -2,7 +2,7 @@
         ctx.virtual=ctx.virtual or {}
         local k=ctx.virtual[key]
         if not k then
-            k={setAttribute=function() end}
+            k={setAttribute=noop}
             ctx.virtual[key]=k
         end
         line(ctx,parent,k,x,y,width,align,ink,s)
@@ -10,12 +10,22 @@
     local function finish(ctx)
         for _,r in pairs(ctx.rows) do if r.seen~=ctx.tick then hide(r) end end
     end
+    -- A stale widget must not interrupt cleanup of the remaining controls.
+    local function visible(w,value)
+        if w then pcall(function() w:setVisible(value) end) end
+    end
+    local function unmask(w,key)
+        if w then pcall(function() w:setAttribute(key,"off") end) end
+    end
+    local function resetRow(r)
+        if not r then return end
+        unmask(r.w,Mask)
+        for _,c in ipairs(r.cells) do visible(c.label,false) end
+        r.used=0
+        r.value,r.source=nil,nil
+    end
     local function clear(ctx)
-        for _,r in pairs(ctx.rows) do
-            for _,c in ipairs(r.cells) do pcall(function() c.label:setVisible(false) end) end
-            r.used=0
-            r.value=nil
-        end
+        for _,r in pairs(ctx.rows) do resetRow(r) end
     end
     local SceneMask=NI.UTILS.Symbol("udscene")
     local PatternMask=NI.UTILS.Symbol("udpattern")
@@ -45,86 +55,100 @@
         local show=not page.ScreenButtonsBar:isVisible()
         local scenes=song:getScenes()
         local start=page:getSceneBank()*8
-        local titles={}
+        local titles=ctx.titles
+        local lastScene=min(7,scenes:size()-start-1)
         if show then
-            for i=0,min(7,scenes:size()-start-1) do
+            for i=0,lastScene do
                 local scene=scenes:at(start+i)
                 local s=scene:getNameParameter():getValue()
                 if not mappedName(s) then show=false break end
-                titles[i]={s,scene:getColorParameter():getValue()+1}
+                titles[i]=s
+                ctx.colors[i]=scene:getColorParameter():getValue()+1
             end
         end
         if show then
-            for i,t in pairs(titles) do virtual(ctx,"scene"..i,p,8+i*120,8,104,"center",t[2],t[1]) end
+            for i=0,lastScene do virtual(ctx,"scene"..i,p,8+i*120,8,104,"center",ctx.colors[i],titles[i]) end
         end
         -- Only rows with known coordinates. The native panel handles its
         -- own vertical scrolling and does not expose a pixel offset to Lua.
         local first=page.GroupBank*8
-        local names,patterns={},{}
+        local names,patterns=ctx.names,ctx.patternNames
+        local lastGroup,total=min(7,groups:size()-first-1),0
         local groupOK,patternOK=true,true
-        for col=0,min(7,groups:size()-first-1) do
+        for col=0,lastGroup do
             local idx=first+col
             local group=groups:at(idx)
             local name=group:getDisplayName()
             if not mappedName(name) then groupOK=false end
             local muted=group:getMuteParameter():getValue()
-            names[col]={NI.DATA.Group.getLabel(idx),name,
-                idx==focus and 18 or (muted and 20 or group:getColorParameter():getValue()+1),
-                idx==focus and 18 or (muted and 20 or 19)}
-            local bank=group:getPatterns()
-            if bank:size()>8 then patternOK=false end
+            local g=names[col]
+            if not g then g={} names[col]=g end
+            g[1],g[2]=NI.DATA.Group.getLabel(idx),name
+            g[3]=idx==focus and 18 or (muted and 20 or group:getColorParameter():getValue()+1)
+            g[4]=idx==focus and 18 or (muted and 20 or 19)
             if patternOK then
-                for row=0,bank:size()-1 do
+                local bank=group:getPatterns()
+                local n=bank:size()
+                if n>8 then patternOK=false end
+                for row=0,patternOK and n-1 or -1 do
                     local pat=bank:find(row)
                     local title=pat and pat:getNameParameter():getValue()
                     if not mappedName(title) then patternOK=false break end
-                    patterns[#patterns+1]={col,row,title}
+                    total=total+1
+                    local t=patterns[total]
+                    if not t then t={} patterns[total]=t end
+                    t[1],t[2],t[3]=col,row,title
                 end
             end
         end
         if groupOK then
-            for i,g in pairs(names) do
+            for i=0,lastGroup do
+                local g=names[i]
                 virtual(ctx,"gid"..i,p,8+120*i,234,24,"left",g[3],g[1])
                 virtual(ctx,"gname"..i,p,34+120*i,234,80,"left",g[4],g[2])
             end
         end
         if patternOK then
-            for i,t in ipairs(patterns) do
+            for i=1,total do
+                local t=patterns[i]
                 virtual(ctx,i,p,7+t[1]*120,39+t[2]*24,104,"left",18,t[3])
             end
         end
         return show,patternOK,groupOK
+    end
+    local function drawArranger(ctx,page,area)
+        local scenes,patterns,groups=ideaLayout(ctx,page)
+        if page.IdeaSpace then
+            if ctx.scenes~=scenes then area:setAttribute(SceneMask,scenes and "on" or "off") end
+            if ctx.patterns~=patterns then area:setAttribute(PatternMask,patterns and "on" or "off") end
+        end
+        if ctx.groups~=groups then area:setAttribute(GroupMask,groups and "on" or "off") end
+        ctx.scenes,ctx.patterns,ctx.groups=scenes,patterns,groups
+        finish(ctx)
+    end
+    local function restoreArranger(page,ctx)
+        ctx.blocked=true
+        clear(ctx)
+        local area=page.IdeaSpace or page.GroupList
+        unmask(area,GroupMask)
+        if page.IdeaSpace then
+            unmask(area,SceneMask)
+            unmask(area,PatternMask)
+        end
     end
     local function arranger(page)
         local area=page.IdeaSpace or (page.Name=="ArrangerPageSectionsStudio" and page.GroupList)
         if not area then return end
         local ctx=page.udArranger
         if not ctx then
-            ctx={rows={},tick=0}
+            ctx={rows={},tick=0,titles={},colors={},names={},patternNames={}}
             page.udArranger=ctx
         end
         if ctx.blocked then return end
         ctx.tick=ctx.tick+1
-        local ok,err=pcall(function()
-            local scenes,patterns,groups=ideaLayout(ctx,page)
-            if page.IdeaSpace then
-                if ctx.scenes~=scenes then area:setAttribute(SceneMask,scenes and "on" or "off") end
-                if ctx.patterns~=patterns then area:setAttribute(PatternMask,patterns and "on" or "off") end
-            end
-            if ctx.groups~=groups then area:setAttribute(GroupMask,groups and "on" or "off") end
-            ctx.scenes,ctx.patterns,ctx.groups=scenes,patterns,groups
-            finish(ctx)
-        end)
+        local ok,err=pcall(drawArranger,ctx,page,area)
         if not ok then
-            clear(ctx)
-            ctx.blocked=true
-            pcall(function()
-                area:setAttribute(GroupMask,"off")
-                if page.IdeaSpace then
-                    area:setAttribute(SceneMask,"off")
-                    area:setAttribute(PatternMask,"off")
-                end
-            end)
+            restoreArranger(page,ctx)
             print("UD816 arranger fallback "..tostring(err))
         end
     end
@@ -152,20 +176,25 @@
             ctx.logged=true
         end
     end
+    local function drawPopup(ctx,cap)
+        if not cap.FrameWidget:isVisible() then return end
+        ctx.tick=ctx.tick+1
+        popup(ctx,cap)
+        finish(ctx)
+    end
     function UD816.dropdown(cap)
-        if not cap or not cap.FrameWidget or not cap.FrameWidget:isVisible() then return end
+        if not cap or not cap.FrameWidget then return end
         local ctx=cap.ud816
         if not ctx then ctx={rows={},tick=0} cap.ud816=ctx end
         if ctx.blocked or ctx.drawing then return end
         ctx.drawing=true
-        ctx.tick=ctx.tick+1
-        local ok,err=pcall(popup,ctx,cap)
+        local ok,err=pcall(drawPopup,ctx,cap)
         ctx.drawing=false
-        if ok then finish(ctx) else
+        if not ok then
             ctx.blocked=true
             clear(ctx)
             print("UD816 popup fallback "..tostring(err))
-            cap.VectorWidget:setAlign()
+            realign(cap.VectorWidget)
         end
     end
     local Size=NI.UTILS.Symbol("udsize")
@@ -178,10 +207,13 @@
         return m
     end
     local function showNative(ctx,page)
-        if ctx.band then ctx.band:setVisible(false) end
-        if ctx.thumb then ctx.thumb:setVisible(false) end
-        if ctx.background then ctx.background:setVisible(false) end
-        if not page.RecentFiles then page.ResultList:setVisible(true) end
+        if ctx.drawn then
+            visible(ctx.band,false)
+            visible(ctx.thumb,false)
+            visible(ctx.background,false)
+            ctx.drawn=false
+        end
+        if page.Name=="ModulePageStudio" then visible(page.ResultList,true) end
     end
     local function scroll(thumb,y,track,first,window,count)
         if count>window then
@@ -195,9 +227,13 @@
         if not ctx.band then ctx.band=marker(p,"UD816Band") end
         if not ctx.thumb then ctx.thumb=marker(p,"UD816Thumb") end
         local firstY=44
-        ctx.band:setPos(241,firstY+(focus-first)*26)
-        ctx.band:setVisible(true)
-        scroll(ctx.thumb,firstY,203,first,8,count)
+        if not ctx.drawn or ctx.bandFirst~=first or ctx.bandFocus~=focus or ctx.bandCount~=count then
+            ctx.drawn=true
+            ctx.band:setPos(241,firstY+(focus-first)*26)
+            ctx.band:setVisible(true)
+            scroll(ctx.thumb,firstY,203,first,8,count)
+            ctx.bandFirst,ctx.bandFocus,ctx.bandCount=first,focus,count
+        end
         for row,title in pairs(ctx.names) do
             virtual(ctx,row,p,251,firstY+3+26*row,216,"right",first+row==focus and 18 or 0,title)
         end
@@ -210,7 +246,8 @@
         local count,focus=NI.APP.getRecentFilesSize(),v:getFocusItem()
         if not focus or focus<0 or focus>=count then showNative(ctx,page) return end
         local first=max(0,min(count-8,focus-4))
-        ctx.names={}
+        ctx.names=ctx.names or {}
+        for row=min(8,count),7 do ctx.names[row]=nil end
         for row=0,min(8,count)-1 do
             local s=NI.APP.getRecentFilenameAt(first+row)
             if not s or s=="" or s:find("[^ -~]") then showNative(ctx,page) return end
@@ -220,7 +257,7 @@
             ctx.background=marker(p,"UD816RecentBG")
             ctx.background:setPos(240,36)
         end
-        ctx.background:setVisible(true)
+        if not ctx.drawn then ctx.background:setVisible(true) end
         drawList(ctx,p,first,focus,count)
         if not ctx.logged then
             print("UD816 recents synced")
@@ -232,7 +269,10 @@
         -- one and shifts its item frames by a fraction of a row at the end.
         -- Drive both the selection and text from ModuleHelper's focus index.
         local v,p=page.ResultList,page.Screen.ScreenRight
-        if not v or not v:isActive() then return end
+        if not v or not v:isActive() then
+            if v then showNative(ctx,page) end
+            return
+        end
         local count=ModuleHelper.getResultListSize()
         local focus=ModuleHelper.getCurrentModuleIndex()
         if not focus or focus<0 or focus>=count then
@@ -280,6 +320,17 @@
             virtual(ctx,row,p,265,10+26*row,202,"right",first+row==focus and 18 or 0,s)
         end
     end
+    local function restoreList(page,ctx)
+        ctx.blocked=true
+        clear(ctx)
+        ctx.drawn=true
+        showNative(ctx,page)
+        realign(page.PresetList or page.ResultList)
+    end
+    local function drawPageList(fn,ctx,page)
+        fn(ctx,page)
+        finish(ctx)
+    end
     local function pageLists(page)
         local module=page.Name=="ModulePageStudio"
         local recent=page.RecentFiles
@@ -289,15 +340,11 @@
         if ctx.blocked or ctx.drawing then return end
         ctx.drawing=true
         ctx.tick=ctx.tick+1
-        local ok,err=pcall(module and modules or recent and recents or presets,ctx,page)
+        local ok,err=pcall(drawPageList,module and modules or recent and recents or presets,ctx,page)
         ctx.drawing=false
-        if ok then finish(ctx) else
-            ctx.blocked=true
-            clear(ctx)
+        if not ok then
+            restoreList(page,ctx)
             print("UD816 page list fallback "..tostring(err))
-            if module or recent then showNative(ctx,page) end
-            local v=module and page.ResultList or page.PresetList
-            if v then v:setAlign() end
         end
     end
     -- Match the vector's complete columns on both PLUG-IN and module pages.
@@ -344,69 +391,107 @@
         end
     end
 
-    local function tagLayout(page)
+    -- DB notifications invalidate names even if the new list is the same
+    -- length. Selection, file type and capacitive focus also change between
+    -- notifications. Never retain database handles across callbacks.
+    local function tagLayout(ctx,page)
         local attr=App:getDatabaseFrontend():getBrowserModel():getAttributesModel()
         local cap=page.Controller.CapacitiveList:getFocusCap() or 5
         local category=BrowseHelper.getFileType()
         local modes=category==NI.DB3.FILE_TYPE_INSTRUMENT or category==NI.DB3.FILE_TYPE_EFFECT
         local first=modes and cap==7 and 2 or 0
         local last=modes and cap~=7 and 1 or 2
-        local pos,row,anchor=0,0,0
-        local result={}
+        local rebuild=not ctx.valid or ctx.revision~=page.udTagRevision or ctx.category~=category
+            or ctx.firstGroup~=first or ctx.lastGroup~=last
+        local changed=ctx.cap~=cap
         for group=first,last do
             local n=attr:getActiveAttributeCount(group)
-            if n>512 or attr:getAttributeSelectionCount(group)>1 then return nil end
-            if n>0 then
-                if #result>0 then pos=0 row=row+2 end
-                local selected=attr:getActiveIndexOfFocusAttribute(group)
-                if group==cap-5 then anchor=row end
+            if n>512 or attr:getAttributeSelectionCount(group)>1 then return false end
+            local index=n>0 and attr:getActiveIndexOfFocusAttribute(group) or -1
+            if ctx.counts[group]~=n then rebuild=true end
+            if ctx.selected[group]~=index then changed=true end
+            ctx.counts[group],ctx.selected[group]=n,index
+        end
+        local items=ctx.items
+        if rebuild then
+            local pos,row,total=0,0,0
+            for group=first,last do
+                local n=ctx.counts[group]
+                if n>0 and total>0 then pos=0 row=row+2 end
+                ctx.starts[group]=total+1
                 for index=0,n-1 do
                     local name=attr:getActiveAttributeName(group,index)
-                    if not name or name=="" or name:find("[^ -~]") then return nil end
+                    if not mappedName(name) then return false end
                     local length=min(#name,56)
                     if pos+length>56 then pos=0 row=row+1 end
-                    local hit=index==selected
-                    if hit and group==cap-5 then anchor=row end
-                    result[#result+1]={s=name,x=12+8*pos,row=row,width=length*8,hit=hit,group=group}
+                    total=total+1
+                    local item=items[total]
+                    if not item then item={} items[total]=item end
+                    item.s,item.x,item.row,item.width=name,12+8*pos,row,length*8
+                    item.group,item.index=group,index
                     pos=pos+length+2
                 end
             end
+            if total==0 then return false end
+            ctx.total,ctx.height=total,row+1
+            ctx.firstGroup,ctx.lastGroup=first,last
+            ctx.revision,ctx.category,ctx.valid=page.udTagRevision,category,true
+        elseif not changed and ctx.visible then
+            return true
         end
-        if #result==0 then return nil end
-        return result,min(max(row-6,0),max(0,anchor-3)),row+1
+        ctx.cap=cap
+        local group,anchor=cap-5,0
+        if group>=first and group<=last and ctx.counts[group]>0 then
+            local i=ctx.selected[group]
+            if not i or i<0 or i>=ctx.counts[group] then i=0 end
+            anchor=items[ctx.starts[group]+i].row
+        end
+        local top=min(max(ctx.height-7,0),max(0,anchor-3))
+        -- Find the first visible tag without walking the entire cloud.
+        local lo,hi=1,ctx.total
+        while lo<hi do
+            local mid=floor((lo+hi)/2)
+            if items[mid].row<top then lo=mid+1 else hi=mid end
+        end
+        return items,top,lo
     end
     local function tags(ctx,page)
         local p=page.Screen.ScreenRight.DisplayBar
-        local rows,first,count=tagLayout(page)
-        if not rows then return false end
+        local rows,first,start=tagLayout(ctx,page)
+        if not rows or rows==true then return rows end
+        ctx.tick=ctx.tick+1
+        local count=ctx.height
         -- The hidden native tag cloud normally masks the product's colour.
         -- Keep a constant contrast even for light Reaktor and Dirt artwork.
         if not ctx.bands.bg then
             ctx.bands.bg=marker(p,"UD816TagsBG")
             ctx.bands.bg:setPos(0,0)
         end
-        ctx.bands.bg:setVisible(true)
-        local used={bg=true}
+        if not ctx.visible then ctx.bands.bg:setVisible(true) end
+        local used=ctx.used
+        used.bg,used.scroll=true,false
+        used[0],used[1],used[2]=false,false,false
         local drawn=0
-        for _,item in ipairs(rows) do
+        for j=start,ctx.total do
+            local item=rows[j]
             local i=item.row-first
-            if i>=0 and i<7 then
-                local y=8+26*i
-                if item.hit then
-                    local id=item.group
-                    local band=ctx.bands[id]
-                    if not band then
-                        band=marker(p,"UD816Tag")
-                        ctx.bands[id]=band
-                    end
-                    used[id]=true
-                    band:setAttribute(Size,"w"..(min(#item.s,56)+1))
-                    band:setPos(item.x-4,y)
-                    band:setVisible(true)
+            if i>=7 then break end
+            local hit=item.index==ctx.selected[item.group]
+            local y=8+26*i
+            if hit then
+                local id=item.group
+                local band=ctx.bands[id]
+                if not band then
+                    band=marker(p,"UD816Tag")
+                    ctx.bands[id]=band
                 end
-                drawn=drawn+1
-                virtual(ctx,drawn,p,item.x,y+3,item.width,"left",item.hit and 18 or 19,item.s)
+                used[id]=true
+                band:setAttribute(Size,"w"..(min(#item.s,56)+1))
+                band:setPos(item.x-4,y)
+                band:setVisible(true)
             end
+            drawn=drawn+1
+            virtual(ctx,drawn,p,item.x,y+3,item.width,"left",hit and 18 or 19,item.s)
         end
         if drawn==0 then return false end
         if count>7 then
@@ -416,9 +501,14 @@
             used.scroll=true
         end
         for key,b in pairs(ctx.bands) do if not used[key] then b:setVisible(false) end end
-        if not ctx.logged then
-            ctx.logged=true
-            print("UD816 browser tags "..drawn.." items")
+        finish(ctx)
+        -- Move unused cells to the page pool after hiding them. A transition
+        -- needs at most two viewports (2 x 7 rows x 56 cells).
+        for _,r in pairs(ctx.rows) do
+            for i=#r.cells,r.used+1,-1 do
+                ctx.free[#ctx.free+1]=r.cells[i]
+                r.cells[i]=nil
+            end
         end
         return true
     end
@@ -429,16 +519,14 @@
         local shown=page:isShowingTagBrowser()
         if not shown and not ctx then return end
         if not ctx then
-            ctx={tick=0,rows={},bands={}}
+            ctx={tick=0,rows={},bands={},free={},counts={},selected={},items={},starts={},used={}}
             page.udTags=ctx
         end
         if ctx.blocked then return end
         if not shown and not ctx.visible then return end
-        ctx.tick=ctx.tick+1
         local ok,painted=true,false
         if shown then ok,painted=pcall(tags,ctx,page) end
         if ok and painted then
-            finish(ctx)
             if widget:isVisible() then widget:setVisible(false) end
             ctx.visible=true
         else
@@ -446,9 +534,12 @@
                 ctx.blocked=true
                 print("UD816 tags fallback "..tostring(painted))
             end
-            for _,b in pairs(ctx.bands) do b:setVisible(false) end
-            clear(ctx)
-            if shown and not widget:isVisible() then widget:setVisible(true) end
+            ctx.valid=false
+            if ctx.visible or not ok then
+                for _,b in pairs(ctx.bands) do visible(b,false) end
+                clear(ctx)
+            end
+            if shown then visible(widget,true) end
             ctx.visible=false
         end
     end

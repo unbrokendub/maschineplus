@@ -6,6 +6,14 @@ do
     local Mask=NI.UTILS.Symbol("udmask")
     local floor,min,max=math.floor,math.min,math.max
     local nextId=0
+    local empty={}
+    local inks,frames={},{}
+    for i=0,20 do inks[i]="c"..i end
+    for i=0,95 do frames[i]="g"..i end
+    local function noop() end
+    local function realign(v)
+        if v then pcall(function() v:setAlign() end) end
+    end
     local function live(w)
         return w and w:isActive() and w:isVisible()
     end
@@ -22,37 +30,49 @@ do
         r.w:setAttribute(Mask,"off")
         for i=1,r.used do r.cells[i].label:setVisible(false) end
         r.used=0
-        r.value=nil
+        r.value,r.source=nil,nil
     end
     local function line(ctx,parent,w,x,y,width,align,ink,s)
         if not parent or not w or width<8 then return end
         s=s or text(w)
+        local r=ctx.rows[w]
+        if r and r.source==s and r.origin==x and r.y==y and r.width==width and
+            r.align==align and r.ink==ink and r.used>0 then
+            r.seen=ctx.tick
+            return
+        end
         if s=="" or s:find("[^ -\127]") then return end
+        local origin,source=x,s
         local n=floor(width/8)
         if #s>n then s=n>3 and (s:sub(1,n-2).."..") or s:sub(1,n) end
         if align=="center" then x=x+floor((width-#s*8)/2)
         elseif align=="right" then x=x+width-#s*8 end
-        local r=ctx.rows[w]
         if not r then
             r={w=w,used=0,cells={}}
             ctx.rows[w]=r
         end
         r.seen=ctx.tick
+        r.source,r.origin,r.width,r.align=source,origin,width,align
         if r.value==s and r.x==x and r.y==y and r.ink==ink then return end
         for i=1,#s do
             local c=r.cells[i]
+            if not c and ctx.free and #ctx.free>0 then
+                -- Only tags share a pool. They all have the same parent.
+                c=table.remove(ctx.free)
+                r.cells[i]=c
+            end
             if not c then
                 nextId=nextId+1
                 local l=NI.GUI.insertLabel(parent,"UD816_"..nextId)
-                l:style("","UD816Glyph")
-                l:setNoAlign(true)
                 c={label=l}
                 r.cells[i]=c
+                l:style("","UD816Glyph")
+                l:setNoAlign(true)
             end
             local l=c.label
-            if c.ink~=ink then l:setAttribute(Ink,"c"..ink) c.ink=ink end
+            if c.ink~=ink then l:setAttribute(Ink,inks[ink] or "c"..ink) c.ink=ink end
             local code=s:byte(i)-32
-            if c.code~=code then l:setAttribute(Frame,"g"..code) c.code=code end
+            if c.code~=code then l:setAttribute(Frame,frames[code]) c.code=code end
             local col=x+(i-1)*8
             if c.x~=col or c.y~=y then l:setPos(col,y) c.x=col c.y=y end
             if i>r.used then l:setVisible(true) end
@@ -62,7 +82,7 @@ do
         r.x,r.y,r.ink,r.value,r.used=x,y,ink,s,#s
     end
     local function buttons(ctx,sc)
-        for _,group in ipairs(sc.udHeaders or {}) do
+        for _,group in ipairs(sc.udHeaders or empty) do
             if live(group.bar) then
                 for _,item in ipairs(group.list) do
                     local w=item.w
@@ -80,58 +100,67 @@ do
             end
         end
     end
-    local function cpuValue(b)
+    local function cpuValue(b,s,warning)
         local ctx,w=b.udContext,b.CPUValue
         if not ctx or ctx.blocked or not w then return end
         local r=ctx.rows[w]
-        local s=text(w)
-        if live(b.CPUWarningIcon) or s=="" then
+        s=s or text(w)
+        if warning==nil then warning=live(b.CPUWarningIcon) end
+        if warning or s=="" then
             if r then hide(r) end
         else
             line(ctx,b.udBar,w,b.udCPUx-40,4,40,"right",0,s)
         end
     end
+    local function right(ctx,p,x,w,s,col,gap)
+        if s=="" then return x end
+        local n=min(144,#s*8)
+        line(ctx,p,w,x-n,4,n,"right",col,s)
+        return x-n-gap
+    end
+    local function unsupported(s)
+        return s:find("[^ -~]")~=nil
+    end
     local function info(ctx,b)
-        if not b or not live(b.udBar) then return end
+        if not b then return end
         local p=b.udBar
-        local x=470
-        local function right(w,col,gap)
-            local s=text(w)
-            if s=="" then return end
-            local n=min(144,#s*8)
-            x=x-n
-            line(ctx,p,w,x,4,n,"right",col,s)
-            x=x-gap
+        if not live(p) then b.udCPU=nil return end
+        -- Snapshot each native label once. Keep the whole bar native if it
+        -- contains unsupported characters so the two layouts cannot overlap.
+        local number,name=text(b.GroupSoundNumber),text(b.GroupSoundName)
+        local title,value=text(b.LabelTitle),text(b.LabelValue)
+        local transport,cpu,caption=text(b.Transport),text(b.CPUValue),text(b.CPUTitle)
+        if unsupported(number) or unsupported(name) or unsupported(title) or unsupported(value)
+            or unsupported(transport) or unsupported(cpu) or unsupported(caption) then
+            b.udCPU=nil
+            return
         end
-        -- Icon widgets stay in NI's layout. Never unmask the entire bar
-        -- when the overload indicator replaces the CPU percentage.
-        local fields={b.GroupSoundNumber,b.GroupSoundName,b.LabelTitle,b.LabelValue,b.Transport,b.CPUValue,b.CPUTitle}
-        for _,w in ipairs(fields) do if text(w):find("[^ -~]") then return end end
-        right(b.Transport,b.udScene or 0,10)
-        right(b.LabelTitle,19,5)
-        right(b.LabelValue,b.udValue or 0,18)
+        local x=right(ctx,p,470,b.Transport,transport,b.udScene or 0,10)
+        x=right(ctx,p,x,b.LabelTitle,title,19,5)
+        x=right(ctx,p,x,b.LabelValue,value,b.udValue or 0,18)
         if live(b.SceneTempoLockIcon) then x=x-21 end
-        right(b.CPUTitle,19,5)
+        x=right(ctx,p,x,b.CPUTitle,caption,19,5)
         if b.CPUValue then
+            local warning=live(b.CPUWarningIcon)
             b.udContext,b.udCPUx,b.udCPU=ctx,x,cpuValue
-            cpuValue(b)
-            if live(b.CPUWarningIcon) or live(b.CPUValue) then x=x-50 end
+            cpuValue(b,cpu,warning)
+            if warning or cpu~="" then x=x-50 end
         end
         if live(b.ScanWheel) then x=x-26 end
-        line(ctx,p,b.GroupSoundNumber,0,4,24,"center",18)
+        line(ctx,p,b.GroupSoundNumber,0,4,24,"center",18,number)
         local left=live(b.GroupSoundNumber) and 34 or 8
         local width=min(x-left-6,b.GroupSoundName:getWidth()-8)
-        line(ctx,p,b.GroupSoundName,left,4,width,"left",b.udName or 0)
+        line(ctx,p,b.GroupSoundName,left,4,width,"left",b.udName or 0,name)
     end
     local function params(ctx,sc)
-        for _,v in ipairs(sc.ParameterWidgets or {}) do
+        for _,v in ipairs(sc.ParameterWidgets or empty) do
             if v.MainBar and live(v.MainBar) then
                 local n=104
                 if live(v.MacroAssigned) then n=n-16 end
                 if live(v.Modulated) then n=n-16 end
                 line(ctx,v.MainBar,v.Name,9,0,n,"left",19)
                 local val,unit=text(v.Value),text(v.Unit)
-                if not (val..unit):find("[^ -~]") then
+                if not unsupported(val) and not unsupported(unit) then
                     local u=min(#unit,5)*8
                     local avail=104-u-(u>0 and 8 or 0)
                     line(ctx,v.MainBar,v.Value,9,18,avail,"left",0,val)
@@ -139,14 +168,15 @@ do
                 end
             end
         end
-        for i,w in ipairs(sc.ParameterGroupName or {}) do
+        for i,w in ipairs(sc.ParameterGroupName or empty) do
             local side=i<=4 and sc.ScreenLeft or sc.ScreenRight
             local bar=side.ParamBar or (sc.udParamBars and sc.udParamBars[i<=4 and 1 or 2])
             if live(bar) and live(w) then
                 local col=(i-1)%4
                 local width=min(480-120*col,max(120,w:getWidth()))
-                local pages=col==3 and text(w):find("%d+/%d+")
-                line(ctx,bar,w,120*col+10,5,width-20,pages and "right" or "left",pages and 19 or 0)
+                local label=text(w)
+                local pages=col==3 and label:find("%d+/%d+")
+                line(ctx,bar,w,120*col+10,5,width-20,pages and "right" or "left",pages and 19 or 0,label)
             end
         end
     end
@@ -181,13 +211,50 @@ do
         end
     end
     -- LISTS
+    local function restoreStrip(ctx,stack)
+        stack.udFailed=true
+        if ctx.virtual then
+            for i=0,2 do resetRow(ctx.rows[ctx.virtual["slot"..i]]) end
+        end
+        realign(stack.PluginList)
+    end
+    local function restoreBrowser(ctx,page)
+        ctx.skipList=true
+        for _,key in pairs(ctx.resultKeys or empty) do resetRow(ctx.rows[key]) end
+        if ctx.virtual then
+            for i=0,5 do resetRow(ctx.rows[ctx.virtual["product"..i]]) end
+        end
+        realign(page.ResultList)
+        realign(page.ProductList)
+    end
+    local function restorePage(ctx,page)
+        ctx.blocked=true
+        clear(ctx)
+        for _,key in pairs(ctx.keys or empty) do visible(key.native,true) end
+        if page.udArranger then restoreArranger(page,page.udArranger) end
+        if page.udList then restoreList(page,page.udList) end
+        if page.udTags then
+            local tags=page.udTags
+            tags.blocked=true
+            clear(tags)
+            for _,b in pairs(tags.bands) do visible(b,false) end
+            visible(page.CapacitiveTagBrowser,true)
+        end
+        if page.SlotStack then restoreStrip(ctx,page.SlotStack) end
+        if page.ResultsFrame then restoreBrowser(ctx,page) end
+        realign(page.GroupVector)
+        realign(page.SoundVector)
+        realign(page.PresetList)
+    end
     local function refresh(ctx,sc,page)
         ctx.tick=ctx.tick+1
         if page.GroupVector and page.SoundVector and sc.RootBar then
             mixer(ctx,sc,page)
-        else
+            finish(ctx)
+            return
+        end
         if page.IdeaSpace then
-            for i,g in ipairs(sc.udHeaders or {}) do g.offset=(i-1)*480 end
+            for i,g in ipairs(sc.udHeaders or empty) do g.offset=(i-1)*480 end
         end
         buttons(ctx,sc)
         arranger(page)
@@ -198,10 +265,8 @@ do
         if page.ResultsFrame and not ctx.skipList then
             local ok,err=pcall(browser,ctx,page)
             if not ok then
-                ctx.skipList=true
+                restoreBrowser(ctx,page)
                 print("UD816 list "..tostring(err))
-                page.ResultList:setAlign()
-                page.ProductList:setAlign()
             end
         end
         browserTags(page)
@@ -209,15 +274,13 @@ do
         if page.SlotStack and not page.SlotStack.udFailed then
             local ok,err=pcall(slots,ctx,page)
             if not ok then
-                page.SlotStack.udFailed=true
+                restoreStrip(ctx,page.SlotStack)
                 print("UD816 strip fallback "..tostring(err))
-                if page.SlotStack.PluginList then page.SlotStack.PluginList:setAlign() end
             end
         end
         grid(ctx,sc)
         sample(ctx,page)
-        end
-        for _,r in pairs(ctx.rows) do if r.seen~=ctx.tick then hide(r) end end
+        finish(ctx)
     end
     function UD816.update(page)
         local sc=page and page.Screen
@@ -233,17 +296,7 @@ do
         local ok,err=pcall(refresh,ctx,sc,page)
         ctx.refreshing=false
         if not ok then
-            ctx.blocked=true
-            for _,r in pairs(ctx.rows) do
-                pcall(function() r.w:setAttribute(Mask,"off") end)
-                for _,c in ipairs(r.cells) do pcall(function() c.label:setVisible(false) end) end
-            end
-            if page.GroupVector and page.SoundVector then
-                page.GroupVector:setAlign()
-                page.SoundVector:setAlign()
-            elseif page.ResultList and page.ResultsFrame then
-                page.ResultList:setAlign()
-            end
+            restorePage(ctx,page)
             print("UD816 fallback "..tostring(page.Name).." "..tostring(err))
         end
     end

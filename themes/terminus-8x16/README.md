@@ -40,6 +40,8 @@ The theme covers common headers, status text, encoder labels, selected lists and
 
 Some editors, timelines, plug-in artwork and system dialogs keep the native text. IDEAS uses the native pattern labels when a bank has gaps or more than eight rows. Long names may be shortened. The bitmap set covers printable ASCII plus a separate favorite star. Unsupported strings use native text where possible.
 
+See the [performance and reliability audit](PERFORMANCE.md) for measured Lua costs, test coverage and the on-device comparison procedure.
+
 ## Source and font
 
 The build applies changes to the owner's export. Native Instruments originals, assembled overrides and personal data are excluded from this repository. See [AGENTS.md](AGENTS.md) for offline builds and tests.

@@ -1,7 +1,8 @@
 {
   "Scripts/Maschine/Components/MixerVector.lua": [
     "51ab7f180befe6a5a74fd36a004e5019469b228d28a0dd2f3da5f4bf746ac994",
-    "cd95dda58aaadabda81cfecb942aa2a492f62fc0439fba6acc3d88a0ef84547e"
+    "cd95dda58aaadabda81cfecb942aa2a492f62fc0439fba6acc3d88a0ef84547e",
+    "8fe2eb7efa78fd70a087fe1925cc493e6d5346a4c67b2f680e1a64a491047783"
   ],
   "Scripts/Maschine/MaschineStudio/MaschineStudioController.lua": [
     "a82851991ab17c9b26c8882305b4537dda92460fc43fb1e8693959beb614ac24",
@@ -17,7 +18,8 @@
     "a22fe1ff8c4799c3aa82e7a6b71d7f0390e6949441aeae5568dffcb4c8005e1d",
     "e536fddd05a9b9f4a571b0e993ee65ec8f0554f5bf5372a6ae3f3012da48e48b",
     "5cb56b11e713c40a8a0f3af363450e9b00846f76e607bef8db95d017122b4417",
-    "fe2b6e20579ae122be8232bd3c70ebb131be1bc239a4bf49775e5e1ac1db2b7b"
+    "fe2b6e20579ae122be8232bd3c70ebb131be1bc239a4bf49775e5e1ac1db2b7b",
+    "9c968eb1d23ab7c4364d674a56880fdb44b63778744a2d81c50f34ffbc0d4840"
   ],
   "Scripts/Maschine/MaschineStudio/Pages/ModulePageStudio.lua": [
     "85b4c7fff22f06abb462e4c20fe7642c3ed73b19aff4e45921223dd8ff619c67",
@@ -32,7 +34,8 @@
   ],
   "Scripts/Shared/Components/InfoBarStudio.lua": [
     "a980edd64f596a328af681f80b611fa7a1da72cc923479cd475af1806be9cb0a",
-    "7d49b06b70d7f4e373fdfefbb82adeffbe150ed8716b02d6b5135374921cd6b3"
+    "7d49b06b70d7f4e373fdfefbb82adeffbe150ed8716b02d6b5135374921cd6b3",
+    "b18736db7e45e83f5148b2d6dc07317e47d9ea62b3dc333e6c99089ee0516d9e"
   ],
   "Scripts/Shared/Components/ScreenMaschine.lua": [
     "38da4b93e17f5980324ddc8cc8111b719f852dd58f7494004397ca18e960fe1e"
@@ -55,10 +58,12 @@
     "41b722130eb3c6765d5a418da9a3a46ac09a50986b319bdf1a285b12435f1ab3",
     "7ea33e770bd620a99d86ba850b136a2acf0d85d909e86c91a925ce6e97b2e2e7",
     "6233b534dddd07219b0ab94c932a26c88188cb849eecf3762181b5e93163cc15",
-    "2a2ae761dabcc24b80a995924afc7bade9e953385a43e3462f51b59233344a44"
+    "2a2ae761dabcc24b80a995924afc7bade9e953385a43e3462f51b59233344a44",
+    "2a65c8fdb3db32f03dbe56142296d7b7a4251b724513a60623c0f621833271b7"
   ],
   "Scripts/Shared/Pages/ControlPageStudio.lua": [
-    "d4cdd451e33917699bb432827300289ac291f6c3ef1a67f91a30d32b1921e1f2"
+    "d4cdd451e33917699bb432827300289ac291f6c3ef1a67f91a30d32b1921e1f2",
+    "e5e584bd67f7b92b5d8e761bfeadc70d6c294dd651cbe657b5fc3fa53897c83c"
   ],
   "Scripts/Shared/Pages/PageMaschine.lua": [
     "13b1c9e3beafb99b7606371f3e1b2f9518fcdf14e795daf2e749e1bf1aa69ce6"
@@ -170,87 +175,108 @@
   ],
   "pictures/Shared/HW/Components/Buttons/Control/TILE_Groove.png": [
     "f83c4a88748ee5406ee6772758e630232bbe6c0b0d87c01edff7197468f45063",
-    "4b7359c1514b7ac65c7a6b820ab63987dc0776d66bb459911e1762422b7dc13a"
+    "4b7359c1514b7ac65c7a6b820ab63987dc0776d66bb459911e1762422b7dc13a",
+    "26d26cb10911ab021a1bd89127ffe830b88c635e24cc4d7c5464dca2e9420498"
   ],
   "pictures/Shared/HW/Components/Buttons/Control/TILE_Input.png": [
     "2cb27588e1118818368c8433c959a99499348c522da82f0df1ace8f3cc056624",
-    "e57d4ee4b23bdfe64193f0facc5e4c684c6c15e99e7f47329768a2166e578b8f"
+    "e57d4ee4b23bdfe64193f0facc5e4c684c6c15e99e7f47329768a2166e578b8f",
+    "7f1093b207c251c4e32a735d3d2c4e39934258dd6e22cc67b5f3c2b74ef0cbd6"
   ],
   "pictures/Shared/HW/Components/Buttons/Control/TILE_Macro.png": [
     "ec32b097b18fb03c311f2df25505a7e68f8400822a48958ec81fc2101333b810",
-    "0e806143b7395e504fa575682d072bef9114af5f4fdb298e6035df7d2066c14f"
+    "0e806143b7395e504fa575682d072bef9114af5f4fdb298e6035df7d2066c14f",
+    "6e48e95ffc42d25ceb150fdda6f8efdeb4e8487759c9e5d36dd2b8c798a39339"
   ],
   "pictures/Shared/HW/Components/Buttons/Control/TILE_Output.png": [
     "564b2cc7b9b96f40aacf9222ab6b427a3e1064e3e80d230601bc286fe4a296d6",
-    "6fea99216ed13d9814788d7e2ca89e14841b389a76e09dea978d00917fe12f71"
+    "6fea99216ed13d9814788d7e2ca89e14841b389a76e09dea978d00917fe12f71",
+    "531c65582b12e95a705617e70907a4d71cc96448598c4f9718267897f159e02e"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_About.png": [
     "1ec8f9166d4e7daee1fca2f03e136f0c9e2696759d3353caf4e002485fc3a8da",
-    "821a4d113f1a154f58b0fda7b92eb6195d445553d2ef96d88090f223cdb58cc8"
+    "821a4d113f1a154f58b0fda7b92eb6195d445553d2ef96d88090f223cdb58cc8",
+    "cafe9f491009ebd8640e857613fcf336d7c511cbf6a3a5baa0d83ae3d0c43b0c"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_Audio.png": [
     "90941900c72967a7c622d85b9281cde206e3d180f592ceb95b07b29711d1885b",
-    "e53968cb0a59ae39e63522ea9ec7365e52346557e2de09e33f5eae4b1eee6311"
+    "e53968cb0a59ae39e63522ea9ec7365e52346557e2de09e33f5eae4b1eee6311",
+    "b56bf73d4112ea86845f4ae8fcd88ac9164beba61168636fe2c4fa175eff56d8"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhMcp_Off.png": [
     "edfbf1cf32951bba51bc535d5ad6d7db0ad0d305b44a98a7bcd807c3b980c89d",
-    "86654213f00bfb9ab188c8654fc75f7a6217a4ec99c711953150a4e21e27634e"
+    "86654213f00bfb9ab188c8654fc75f7a6217a4ec99c711953150a4e21e27634e",
+    "36e656b3c8cf2e8627baa32e01be2a0d28acfeedb0e693d807f8f9b28c987275"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhMcp_On.png": [
     "d75cf60f82b71215850be4010b2092b8039d4c150b290f700a3ca701a5d5fa7f",
-    "48b2bbd0a3e2d1f5a6b1d6c4e70e45527d8769a83cef9a65e8675f82f2dad4d1"
+    "48b2bbd0a3e2d1f5a6b1d6c4e70e45527d8769a83cef9a65e8675f82f2dad4d1",
+    "29bd687e806b59094310d83e5e7374b62151fdcbb89979e6c1a345331d31a4b3"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhResources_Off.png": [
     "2f75628031065047a7cf5f3009b7945aaf148895706fa2b6222b2cc19da47548",
-    "39c5e262d26d7993786fc7a2640fd86a776f001dbbb282284c88b05ce2f5e1c3"
+    "39c5e262d26d7993786fc7a2640fd86a776f001dbbb282284c88b05ce2f5e1c3",
+    "9fcfe56f5da452997fcbe51004d78dcd4c0c44497a9a6435c9ac417d9ffc5b72"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhResources_On.png": [
     "cb23c821a5f09d90b5cf72650f9385507f00f31cc066f96210735430eb9387fa",
-    "71fe2e7075d724cb3f66250577c984ba269b65940efaf1165cc11a5df6d4be83"
+    "71fe2e7075d724cb3f66250577c984ba269b65940efaf1165cc11a5df6d4be83",
+    "4f70d586dfaa0f1c95b90bd5496a9e04839c817478f38261a4b44c1b92cf7c07"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhSsh_Off.png": [
     "356552a7d9996337686f6a107298c5e10396746d8f44b85abcff8c3508663adc",
-    "af8356d0f91bc068cea280e6ceb03303f7bf4784878b5aca2a26ece7e85dd16e"
+    "af8356d0f91bc068cea280e6ceb03303f7bf4784878b5aca2a26ece7e85dd16e",
+    "f4fe2eba96586914bcc2db0359934d17a3cfbfc0736ab9bf1aee185b10010b19"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhSsh_On.png": [
     "48d54239293982a80d9d045868134b08b669282c50f8224aa5341b2169a39546",
-    "ff3725fb870969d603ae9deaf95965a54768facde0d1c975a199717a14b2e4a5"
+    "ff3725fb870969d603ae9deaf95965a54768facde0d1c975a199717a14b2e4a5",
+    "369cc596aa3b8562ce48fa1a6d219258ac8c94f7861f31419524a0787503d20e"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhVst_Off.png": [
     "a1d717fba7a91eb71d1c5f9ac37e00fdea3ecd19db9f03db0a1e6da118de3215",
-    "882eb0e1de2d2786ca3c95e297e87a5fc980e4c257774826d7f75d79866e848b"
+    "882eb0e1de2d2786ca3c95e297e87a5fc980e4c257774826d7f75d79866e848b",
+    "4c8e9e68a309619f61c6bedd0eb90309166dd516b684d06c02f7a65425b5a741"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_EnhVst_On.png": [
     "004933463ea064f1efce2bf2f24506235f4cb1a5dd010112e45f28e2172b9261",
-    "1e3fdfbdda417eb163596af914e95a7b35eb7e0386c0a7d3aff689f659bc23c1"
+    "1e3fdfbdda417eb163596af914e95a7b35eb7e0386c0a7d3aff689f659bc23c1",
+    "b3d3e3139c05dd3ac84ff95599ff4fa799ff415a8ef3264fa9d692bbf016122a"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_General.png": [
     "0ef69d79d4808eddf6d0dacb908ece2f4b4cec383ff5269c23d2d8e77782333c",
-    "b77a35b0ab386ac753c9ab110f6bb089496afc1268c5426f1cf896e0f4e80c36"
+    "b77a35b0ab386ac753c9ab110f6bb089496afc1268c5426f1cf896e0f4e80c36",
+    "b564f046ab2f3d9739dc7628a4d17d96a32856c427d47396e5b93f9ba766222d"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_Hardware.png": [
     "e12faf7f14b76ea23eab4542a2c27c6b15d7c60830d3b625c2ff366080deaef0",
-    "c1a532b7ffd63bce1feeb6def84bdd4f9242ded2e8dd3d4c0cc0aa0d2512ea8e"
+    "c1a532b7ffd63bce1feeb6def84bdd4f9242ded2e8dd3d4c0cc0aa0d2512ea8e",
+    "2b118989e9c01e8be1b1cb2b4d5983322b6fcd2bf29bceb093208b35d184693e"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_Library.png": [
     "06df1482e2dde5860b71f9eca2fb61b7543253e2fc494f98b294821f05a71d1d",
-    "3f217f9231f02445b996419e8e20881e5f588bb46dc9387c67cbd434fa231396"
+    "3f217f9231f02445b996419e8e20881e5f588bb46dc9387c67cbd434fa231396",
+    "4732da1fdbc0651b2187418806e2ac3e4c2d3c7aeb0dc1f935c2038d1610fda9"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_Midi.png": [
     "19f8eb0d599b6d237b8b207553958b27c0479bc183be777b1f181050ac84a861",
-    "297bea2ee31b0eaa48e133e4f5afd5a54868a3b9c3f8f4ce7bc7f877b64235a6"
+    "297bea2ee31b0eaa48e133e4f5afd5a54868a3b9c3f8f4ce7bc7f877b64235a6",
+    "479a16a100e325baf7f11e6829838d7f290daec40763b954713864a0874b12d6"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_Network.png": [
     "8f595adab4fa2027613bf30c880bd36ca0ddd8920a7466c497cc0a06e66a93cb",
-    "349970191cede221722ed41fe2d20275cbaf17492e97f41a27209bd0e717e5ce"
+    "349970191cede221722ed41fe2d20275cbaf17492e97f41a27209bd0e717e5ce",
+    "9660d762ec5155cba7a2688f7d77e5fff3ddf2da8b6a7f93851acf003e254c16"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_System.png": [
     "a2b1170badcacd96c8f2f9b13ab1bd5f1926ba14a7d93286339c24f6f4d61848",
-    "25bf5fca9a76ed67be5844f3d599a55d762bc4b931c4b173fc828c4e74b25ff0"
+    "25bf5fca9a76ed67be5844f3d599a55d762bc4b931c4b173fc828c4e74b25ff0",
+    "1e1829f072fe2326cf98d361799c6f82294fde55ab4d01d8ec6f86b3fae52536"
   ],
   "pictures/Shared/HW/Components/Buttons/Settings/TILE_Update.png": [
     "cbe33b0b515281af7929ce6cc1cf08ed6c478e61a0c2afd622ea14da4b3cfeed",
-    "277c1eb1c9509d01c4496ed050d405a1805848d6f9966ef675b8dbe25d0cfd3d"
+    "277c1eb1c9509d01c4496ed050d405a1805848d6f9966ef675b8dbe25d0cfd3d",
+    "42aa3188187ec16177e663feeaeb4520391bd8b59fa7a8cbdde1d9473f3763ab"
   ],
   "stylesheets/Maschine/HW/MaschineStudio/Panels/InfoBar.txt": [
     "133a5bde685ba2cf0dcbd42b639bae196a970e95de0287412bb1ac22b203686e",

@@ -67,7 +67,10 @@ python3 test_install.py "$stock"
 python3 test_record.py
 lua test_render.lua
 lua test_dynamic.lua
+lua benchmark.lua "$stock" '' stress
 python3 scan_ui.py "$resources"
 ```
+
+See [PERFORMANCE.md](PERFORMANCE.md) for benchmark scope and the device acceptance procedure.
 
 After source changes, use `build.build(Path(stock))` to review the resulting files. Update `versions.json` only for verified builds. Keep past release hashes for upgrade and removal. Keep `state`, `audit`, `release`, exports and local mods out of Git. Check the index for unexpected files and secrets before committing. Keep all repository content in English.

@@ -3,6 +3,10 @@ from pathlib import Path
 import subprocess as sp
 import sys
 import tempfile
+import struct
+import zlib
+from build import build
+from deploy import sha
 from deploy import INPUTS, KNOWN, unpack_inputs, assemble, transaction, preflight, Device, wait_for_idle
 
 
@@ -33,10 +37,34 @@ def test_idle():
     print('Verified automatic resume after stop, dialog close and safe timeout')
 
 
+def test_png(stock, data):
+    def decoded(png):
+        # Both encoders emit exactly one IDAT after the 13-byte IHDR.
+        assert png[12:16]==b'IHDR' and png[37:41]==b'IDAT'
+        size=struct.unpack_from('>I',png,33)[0]
+        return png[:33],zlib.decompress(png[41:41+size]),png[45+size:]
+
+    portable=build(stock, {k:() for k in KNOWN})
+    compressed=build(stock)
+    count=0
+    for name,value in data.items():
+        old,new=portable[name],compressed[name]
+        assert sha(old) in KNOWN[name]
+        if name.endswith('.png'):
+            assert decoded(old)==decoded(new)
+            assert value==(new if sha(new) in KNOWN[name] else old)
+            count+=1
+        else:
+            assert old==new==value
+    assert count==42
+    print('Verified compact and portable PNGs, identical pixels and hash selection')
+
+
 def test(stock):
     test_idle()
     raw = b''.join((stock/n).read_bytes() for n in INPUTS)
     data = assemble(raw)
+    test_png(stock,data)
     try:
         assemble(raw[:-1])
     except ValueError:

@@ -6,9 +6,10 @@ import shutil
 def sub(s,old,new):
     if s.count(old)!=1:raise RuntimeError('Expected once: '+old)
     return s.replace(old,new)
-def build(stock):
+def build(stock, approved=None):
     from tiles import buttons
-    files=dict(buttons(stock))
+    approved=approved or {}
+    files=dict(buttons(stock, approved))
     ctrl='Scripts/Maschine/MaschineStudio/MaschineStudioController.lua'
     sc='Scripts/Shared/Components/ScreenMaschine.lua'
     info='Scripts/Shared/Components/InfoBarStudio.lua'
@@ -19,11 +20,15 @@ def build(stock):
     ctrltext=sub(ctrltext,timer,'''MaschineStudioController.udPaint = UD816.update
 
 '''+timer)
-    ctrltext=sub(ctrltext,'            Page.Screen:onTimer()', '''            Page.Screen:onTimer()
-            if not self.ud816Failed then
-                local ok,err=pcall(UD816.update,Page)
-                if not ok then self.ud816Failed=true print("UD816 controller "..tostring(err)) end
-            end''')
+    # Read meters and parameter labels after the native timer callbacks.
+    # A callback may have switched pages, so resolve the active page again.
+    at='    HardwareControllerBase.onControllerTimer(self)'
+    ctrltext=sub(ctrltext,at,at+'''
+    local active=self.ActivePage
+    if active and not self.ud816Failed then
+        local ok,err=pcall(UD816.update,active.CurrentPage or active)
+        if not ok then self.ud816Failed=true print("UD816 controller "..tostring(err)) end
+    end''')
     import dynamic
     dynamic.patch(files,stock,sub)
     files[ctrl]=dynamic.controller(ctrltext,sub).encode()
@@ -37,17 +42,20 @@ def build(stock):
     t=sub((stock/mx).read_text(),'function(MixerBar, Index) MixerVector.loadItem(MixerBar, ItemStateFunc(self.Page, Index)) end','''function(MixerBar, Index)
             local s=ItemStateFunc(self.Page, Index)
             self.udState=self.udState or {}
-            self.udState[Index]=s and {Visible=s.Visible, IsAdd=s.IsAdd, NameShort=s.NameShort, NameLong=s.NameLong,
-                Muted=s.Muted, Focused=s.Focused, Color=s.Color, ControlsVisible=s.ControlsVisible} or nil
+            local stored=self.udState[Index] or {}
+            self.udState[Index]=s and stored or nil
+            if s then
+                stored.Visible,stored.IsAdd,stored.NameShort,stored.NameLong=s.Visible,s.IsAdd,s.NameShort,s.NameLong
+                stored.Muted,stored.Focused,stored.Color,stored.ControlsVisible=s.Muted,s.Focused,s.Color,s.ControlsVisible
+            end
+            self.udRevision=(self.udRevision or 0)+1
             MixerVector.loadItem(MixerBar, s)
             if s and s.Visible then
                 local ctx=self.Page.Screen.ud816
                 local builtin=ctx and ctx.blocked or false
-                local function native(title)
-                    return builtin or not title or title=="" or title:find("[^ -~]")~=nil
-                end
-                MixerBar:getNameShort():setVisible(native(s.NameShort))
-                MixerBar:getNameLong():setVisible(native(s.NameLong))
+                local a,b=s.NameShort,s.NameLong
+                MixerBar:getNameShort():setVisible(builtin or not a or a=="" or a:find("[^ -~]")~=nil)
+                MixerBar:getNameLong():setVisible(builtin or not b or b=="" or b:find("[^ -~]")~=nil)
                 if s.ControlsVisible then
                     local label=MixerBar:getValueLabel()
                     label:setVisible(builtin)
@@ -56,6 +64,7 @@ def build(stock):
                         local ok,err=pcall(ctx.valueChanged,self,Index,label,s)
                         if not ok then
                             ctx.valueChanged=nil
+                            label:setVisible(true)
                             print("UD816 mixer callback "..tostring(err))
                         end
                     end
@@ -102,6 +111,9 @@ def build(stock):
         start=t.index('function BrowsePageColorDisplayBase:'+fn+'(')
         end=t.index('\nend\n',start)
         t=t[:end]+'\n    if self.udRefresh and self.IsVisible then self.udRefresh(self) end'+t[end:]
+    for event in ('onDB3ModelChanged(Model)', 'showTagBrowser(Show, FocusCap)', 'updateTypeParams()'):
+        at='function BrowsePageColorDisplayBase:'+event
+        t=sub(t,at,at+'\n    self.udTagRevision=(self.udTagRevision or 0)+1')
     files[browse]=t.encode()
     ss='Scripts/Shared/Components/ScreenMaschineStudio.lua'
     at='function ScreenMaschineStudio:addParameterBar(ParentBar)'
@@ -132,6 +144,18 @@ def build(stock):
     t=sub(t,'    self.GroupSoundName:setPaletteColorIndex(ColorIndex)','    self.udName=ColorIndex\n    self.GroupSoundName:setPaletteColorIndex(ColorIndex)')
     t=sub(t,'    Label:setPaletteColorIndex(ColorIndex)','    self.udScene=ColorIndex\n    Label:setPaletteColorIndex(ColorIndex)')
     t=re.sub(r'self.LabelValue:setPaletteColorIndex\((\w+)\)',r'self.udValue=\1; self.LabelValue:setPaletteColorIndex(\1)',t)
+    # This method is the sole writer of the CPU widgets after initialization.
+    # Preserve the native sample cadence, including forced updates, visibility
+    # changes between samples and the alternating warning.
+    t=sub(t,'    self.CPUTitle:setActive(self.ShowCPUMeter)\n','')
+    at='    self.CPUValue:setText(self.CPULevelString)'
+    t=sub(t,at,'''    if not ForceUpdate and self.udShown==self.ShowCPUMeter and
+        self.udWarning==self.CPUShowWarning and self.udLevel==self.CPULevelString then
+        return
+    end
+    self.udShown,self.udWarning,self.udLevel=self.ShowCPUMeter,self.CPUShowWarning,self.CPULevelString
+    self.CPUTitle:setActive(self.ShowCPUMeter)
+'''+at)
     at='    self.CPUValue:setActive(self.ShowCPUMeter and not self.CPUShowWarning)'
     t=sub(t,at,at+'''
     if self.udCPU then
@@ -147,7 +171,7 @@ def build(stock):
     t+='Label.UD816Glyph { width: 8; height: 16; margin: 0; outer-margin: 0; background-color: no; z-index: 18; }\n'
     for k,color in colors.items():
         name='Maschine/HW/MH1071/UD816/c%d.png'%k
-        files['pictures/'+name]=make(color)
+        files['pictures/'+name]=make(color,approved.get('pictures/'+name))
         t+='Label.UD816Glyph[udink=c%d] { image: url("%s"); animations: %d; }\n'%(k,name,len(chars))
     for k in range(len(chars)):t+='Label.UD816Glyph[udframe=g%d] { animation-index: %d; }\n'%(k,k)
     t+='Button#Button7[FavoritesFilter=false][udmask=on] { foreground-color: no; }\n'

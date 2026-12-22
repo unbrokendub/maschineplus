@@ -62,11 +62,11 @@ local bar={name=widget('1'),long=widget('Kick'),value=widget('-2.2 dB'),peak=wid
     getNameShort=function(self) return self.name end,getNameLong=function(self)return self.long end,
     getValueLabel=function(self)return self.value end,getHeadRoom=function(self)return self.peak end,
     getIsClipping=function()return false end}
-local function vector()
-    return {getOffset=function() return 0 end,getAt=function()return bar end,setAlign=function()end,
+local function vector(item)
+    return {getOffset=function() return 0 end,getAt=function()return item end,setAlign=function()end,
         udState={[0]={NameShort='1',NameLong='Kick',Color=1,Visible=true,ControlsVisible=true,Focused=true}}}
 end
-local mixer={Name='MixerPageStudio',GroupVector=vector(),SoundVector=vector(),isShowingSounds=function()return true end,Screen={RootBar=widget()},EncoderMode=0}
+local mixer={Name='MixerPageStudio',GroupVector=vector(setmetatable({name=widget(),long=widget()},{__index=bar})),SoundVector=vector(bar),isShowingSounds=function()return true end,Screen={RootBar=widget()},EncoderMode=0}
 render.update(mixer)
 local ctx=mixer.Screen.ud816
 assert(not ctx.blocked)
@@ -258,26 +258,31 @@ print("Verified 100 CPU warning transitions without unmasking the status bar")
 local generated=read("state/release/Scripts/Maschine/MaschineStudio/MaschineStudioController.lua")
 local hooks=assert(generated:match("    local stack=self.SharedObjects.SlotStack.-return changed\n    end"))
 local items={"Kick","Filter","Maximizer","Beat Delay","Bite"}
-local focus=0
+local slotFocus=0
+NI.DATA.ModuleInfo={ID_PLUGINHOST=99}
+local hostIndex=-1
 local chain={size=function()return #items end,at=function(self,i)
-    return {name=items[i+1],getActiveParameter=function()return param(i~=3)end}
+    return {name=items[i+1],getModule=function()
+        return {getInfo=function()return {getId=function()return i==hostIndex and 99 or 1 end} end}
+    end,getActiveParameter=function()return param(i~=3)end}
 end}
 NI.DATA.StateHelper.getFocusChainSlots=function()return chain end
-NI.DATA.StateHelper.getFocusSlotIndex=function()return focus end
+NI.DATA.StateHelper.getFocusSlotIndex=function()return slotFocus end
 NI.DATA.SlotAlgorithms={getDisplayName=function(s)return s.name end}
 ChainHelper={getShortName=function(s,name)return name end}
 MaschineHelper={isShowingPlugins=function()return true end}
 NPOS=-1
 local vector=widget()
 vector.forceAlign=function()end
+local pictureReads=0
 local stack={PluginList=vector,update=function()return true end,listLoad=function()end,
-    getPluginPicture=function(self,i)return {getWidth=function()return items[i+1]=="Poly Synth" and 195 or 126 end}end}
+    getPluginPicture=function(self,i)pictureReads=pictureReads+1 return {getWidth=function()return items[i+1]=="Poly Synth" and 195 or 126 end}end}
 control.SlotStack=stack
 assert(load("return function(self) "..hooks.." end"))()({SharedObjects={SlotStack=stack}})
 for _,name in ipairs({"Bite","Poly Synth","Bite"}) do
     items[5]=name
     for _,i in ipairs({0,1,2,3,4,-1,4,0}) do
-        focus=i
+        slotFocus=i
         stack:update(true)
         render.update(control)
         local c=control.Screen.ud816
@@ -289,9 +294,185 @@ for _,name in ipairs({"Bite","Poly Synth","Bite"}) do
             local row=c.rows[c.virtual["slot"..col]]
             if col<480/width and items[idx+1] then
                 assert(row.value==items[idx+1] and row.x==col*width+29)
-                assert(row.ink==(idx==3 and 20 or idx==focus and 0 or 19))
+                assert(row.ink==(idx==3 and 20 or idx==slotFocus and 0 or 19))
             else assert(not row or row.used==0) end
         end
     end
 end
 print("Verified long plug-in chains, focus, bypass, end slot and wide thumbnails")
+
+-- Scrolling an unchanged chain must not ask the picture manager to measure
+-- all internal modules again. Hosted artwork is deliberately not reused.
+pictureReads=0
+for i=1,1000 do slotFocus=i%5 stack:update(false) end
+assert(pictureReads==0 and not stack.udFailed)
+hostIndex=2
+stack:update(false)
+assert(pictureReads==1)
+hostIndex=-1
+items[5]="Poly Synth"
+stack:update(false)
+assert(stack.udWidth==240)
+items[5]=nil
+stack:update(false)
+assert(stack.udWidth==160 and not stack.udNames[4] and not stack.udPictures[4])
+print("Verified picture reuse, hosted artwork and chain shrink")
+
+-- Vector callbacks invalidate names, while peak updates do not need a reload.
+local v=mixer.SoundVector
+v.udRevision=1
+render.update(mixer)
+local short=ctx.rows[ctx.keys.S0id]
+local long=ctx.rows[ctx.keys.S0name]
+for i=1,100 do render.update(mixer) end
+assert(short.used>0 and long.value=="Kick")
+v.udState[0].NameLong="New"
+v.udRevision=2
+render.update(mixer)
+assert(long.value=="New")
+v.udState[0].NameLong="é"
+v.udRevision=3
+render.update(mixer)
+render.update(mixer)
+assert(long.used==0 and bar.long.visible)
+v.udState[0].NameLong="Kick"
+v.udRevision=4
+render.update(mixer)
+assert(long.used==4)
+print("Verified mixer header cache and native fallback")
+
+-- DB3 can replace every name while preserving count and focus.
+cap,focus,count,multi=5,1,50,false
+tab.isShowingTagBrowser=function()return true end
+render.update(tab)
+local tc=tab.udTags
+local calls=0
+tags.getActiveAttributeName=function(_,g,i)calls=calls+1 return "New "..g.."-"..i end
+tab.udTagRevision=1
+render.update(tab)
+assert(calls==54 and tc.rows[tc.virtual[2]].value=="New 0-1")
+for i=1,1000 do
+    focus=i%50
+    render.update(tab)
+    assert(not tc.blocked and tc.visible)
+end
+assert(calls==54)
+count=513
+render.update(tab)
+assert(not tc.visible and tab.CapacitiveTagBrowser.visible)
+count=1
+render.update(tab)
+assert(tc.visible and not tc.bands.scroll.visible and calls==59)
+print("Verified same-size tag replacement, scrolling, bounds and recovery")
+
+-- Pool across visible words because the longest text can move from one
+-- word to another. Alternating very long and very short names must not
+-- retain one maximum-length allocation per word.
+do
+    local offset=0
+    local cloud={Name="TagPool",Screen={ScreenLeft=widget(),ScreenRight={DisplayBar=widget()}},
+        Controller=tab.Controller,CapacitiveTagBrowser=widget(),isShowingTagBrowser=function()return true end}
+    local before=cells
+    tags.getActiveAttributeCount=function(_,group)return group==0 and 160 or 0 end
+    tags.getActiveIndexOfFocusAttribute=function()return 0 end
+    tags.getActiveAttributeName=function(_,_,i)
+        if i==offset then return string.rep("X",56) end
+        return "Y"
+    end
+    for i=0,120 do
+        offset=i
+        cloud.udTagRevision=i
+        render.update(cloud)
+        local c=cloud.udTags
+        assert(c.visible and not c.blocked)
+        for _,r in pairs(c.rows) do
+            for j=1,r.used do
+                local l=r.cells[j].label
+                assert(l.visible and l.x==r.x+8*(j-1) and l.y==r.y)
+                assert(l.udframe=="g"..(r.value:byte(j)-32))
+            end
+        end
+    end
+    print("Moving 56-character tag, total labels including markers",cells-before)
+    assert(cells-before<=2*7*56+5)
+end
+
+-- A disappearing widget must not take down the timer or the next page.
+local function broken() error("simulated stale widget") end
+local function cleared(c)
+    for _,r in pairs(c.rows) do
+        assert(r.used==0 and r.source==nil)
+        for _,cell in ipairs(r.cells) do assert(not cell.label.visible) end
+    end
+end
+overlay.FrameWidget.isVisible=broken
+overlay.VectorWidget.setAlign=broken
+render.dropdown(overlay)
+assert(overlay.ud816.blocked)
+cleared(overlay.ud816)
+tab.udTagRevision=2
+tags.getActiveAttributeName=broken
+render.update(tab)
+assert(tc.blocked and not tab.Screen.ud816.blocked and tab.CapacitiveTagBrowser.visible)
+cleared(tc)
+ModuleHelper.getResultListSize=broken
+list.setAlign=broken
+render.update(page)
+assert(page.udList.blocked and list.visible and not page.udList.band.visible)
+cleared(page.udList)
+mixer.GroupVector.setAlign=broken
+mixer.SoundVector.getAt=broken
+render.update(mixer)
+assert(ctx.blocked and bar.long.visible and bar.name.visible and bar.value.visible)
+cleared(ctx)
+ide.Screen.ParameterWidgets={{MainBar=widget(),Name={isActive=broken}}}
+render.update(ide)
+assert(ide.Screen.ud816.blocked and ide.IdeaSpace.udpattern=="off")
+cleared(ide.udArranger)
+local original=NI.GUI.insertLabel
+local failed
+NI.GUI.insertLabel=function()
+    failed=widget()
+    failed.style=broken
+    return failed
+end
+local w=widget("Name")
+local bad={Screen={ScreenLeft=widget(),ScreenRight=widget(),ParameterWidgets={{MainBar=widget(),Name=w}}}}
+render.update(bad)
+assert(bad.Screen.ud816.blocked and not failed.visible and w.udmask=="off")
+NI.GUI.insertLabel=original
+render.update(control)
+assert(not control.Screen.ud816.blocked and control.Screen.ud816.rows[info.CPUTitle].used==3)
+print("Verified recovery from injected widget, layout and data errors")
+
+-- Exercise the assembled timer rather than relying on a source-order check.
+-- A native timer can switch both the page and the current subpage.
+do
+    local timer=assert(generated:match("function MaschineStudioController:onControllerTimer%(%).-\nend\n"))
+    local function noop() end
+    local function off() return false end
+    local function identity(self) return self end
+    local hardware={getHardwareDisplay=identity,getOverlayRoot=identity,isVisible=off}
+    local before,after,draws=0,0,0
+    local target={Screen=widget()}
+    local env=setmetatable({
+        MaschineStudioController={},InfoBarHelper={updateKeySwitchDisplay=noop},
+        App={getWorkspace=identity,getModulesVisibleParameter=identity,getValue=off},
+        NI={HW={}},NHLController=hardware,LEDHelper={setLEDState=noop},
+        HardwareControllerBase={onControllerTimer=function(self)
+            after=after+1
+            self.ActivePage={CurrentPage=target}
+        end},
+        UD816={dropdown=noop,update=function(p)
+            assert(p==target and before==1 and after==1)
+            draws=draws+1
+        end}
+    },{__index=_G})
+    local ctrl={ActivePage={Screen={onTimer=function()before=before+1 end}},
+        getInfoBar=noop,updateMetroLED=noop,hasJogwheelControls=off,hasEditControls=off,
+        CapacitiveList={onTimer=noop,isVisible=off},CapacitiveNavIcons={onTimer=noop,isVisible=off}}
+    assert(load(timer,"timer","t",env))()
+    env.MaschineStudioController.onControllerTimer(ctrl)
+    assert(draws==1 and not ctrl.ud816Failed)
+    print("Verified post-timer refresh after a native page switch")
+end

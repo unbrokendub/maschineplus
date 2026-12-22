@@ -8,7 +8,8 @@ def patch(files,stock,sub):
     files[module]=src.encode()
     control='Scripts/Shared/Pages/ControlPageStudio.lua'
     src=sub((stock/control).read_text(),'BrowseHelper.setupResultItem, BrowseHelper.loadResultItem)','''BrowseHelper.setupResultItem, function(item,index)
-            BrowseHelper.loadResultItem(item,index,not (self.udList and self.udList.blocked))
+            local ctx=self.Screen and self.Screen.ud816
+            BrowseHelper.loadResultItem(item,index,not ((ctx and ctx.blocked) or (self.udList and self.udList.blocked)))
             self.udPresetRevision=(self.udPresetRevision or 0)+1
         end)''')
     src=sub(src,'        WidgetHelper.VectorCenterOnItem(self.PresetList, FocusItem)','''        WidgetHelper.VectorCenterOnItem(self.PresetList, FocusItem)
@@ -47,37 +48,58 @@ def controller(t,sub):
         local mapped=title~="" and not title:find("[^ -~]")
         label:setVisible(self.udFailed or not mapped)
     end
+    local function layout(self,force)
+        local chain=NI.DATA.StateHelper.getFocusChainSlots(App)
+        local n=chain and chain:size() or 0
+        local width=160
+        local names=self.udNames or {}
+        local widths=self.udPictures or {}
+        for i=0,n-1 do
+            local slot=chain:at(i)
+            local display=NI.DATA.SlotAlgorithms.getDisplayName(slot)
+            local name=ChainHelper.getShortName(slot,display) or ""
+            names[i]=name~="" and not name:find("[^ -~]") and name or nil
+            if #name>15 then width=240 end
+            if width==160 then
+                -- Retain scalar dimensions only. Plug-in hosts may switch
+                -- artwork without changing the displayed name.
+                local module=slot:getModule()
+                local info=module and module:getInfo()
+                local id=info and info:getId()
+                local cached=widths[i]
+                if force or not cached or not id or id==NI.DATA.ModuleInfo.ID_PLUGINHOST
+                    or cached.id~=id or cached.name~=display then
+                    local picture=self:getPluginPicture(i)
+                    local w=picture and picture:getWidth() or 0
+                    cached=w>0 and {name=display,id=id,width=w} or nil
+                    widths[i]=cached
+                end
+                if cached and cached.width+26>160 then width=240 end
+            else
+                widths[i]=nil
+            end
+        end
+        for i=n,(self.udCount or 0)-1 do names[i],widths[i]=nil,nil end
+        self.udCount,self.udNames,self.udPictures=n,names,widths
+        local focus=NI.DATA.StateHelper.getFocusSlotIndex(App)
+        if focus==NPOS or focus<0 then focus=n end
+        local visible=math.floor(480/width)
+        local first=math.max(0,math.min(n+1-visible,focus-math.floor(visible/2)))
+        if self.udWidth~=width then
+            self.udWidth=width
+            self.PluginList:forceAlign()
+        end
+        self.PluginList:setItemOffset(first,0,0)
+        self.udFirst=first
+    end
     function stack:update(force)
         local changed=prevUpdate(self,force)
         if self.udFailed or not changed or not MaschineHelper:isShowingPlugins() then return changed end
-        local ok,err=pcall(function()
-            local chain=NI.DATA.StateHelper.getFocusChainSlots(App)
-            local n=chain and chain:size() or 0
-            local width=160
-            local names={}
-            for i=0,n-1 do
-                local slot=chain:at(i)
-                local name=ChainHelper.getShortName(slot,NI.DATA.SlotAlgorithms.getDisplayName(slot)) or ""
-                local picture=self:getPluginPicture(i)
-                if (picture and picture:getWidth()+26>160) or #name>15 then width=240 end
-                if name~="" and not name:find("[^ -~]") then names[i]=name end
-            end
-            local focus=NI.DATA.StateHelper.getFocusSlotIndex(App)
-            if focus==NPOS or focus<0 then focus=n end
-            local visible=math.floor(480/width)
-            local first=math.max(0,math.min(n+1-visible,focus-math.floor(visible/2)))
-            self.udNames=names
-            if self.udWidth~=width then
-                self.udWidth=width
-                self.PluginList:forceAlign()
-            end
-            self.PluginList:setItemOffset(first,0,0)
-            self.udFirst=first
-        end)
+        local ok,err=pcall(layout,self,force)
         if not ok then
             self.udFailed=true
             print("UD816 strip fallback "..tostring(err))
-            self.PluginList:setAlign()
+            pcall(function() self.PluginList:setAlign() end)
         end
         return changed
     end''')

@@ -1,5 +1,5 @@
 """Repaint only the text area of verified 3.7.3 RGBA tiles. No external tools."""
-from atlas import chunk, pixels, deflate
+from atlas import pixels, png
 import struct
 import zlib
 
@@ -42,13 +42,13 @@ def decode(data):
     return rows
 
 
-def encode(rows):
+def encode(rows, approved):
     header = struct.pack('>IIBBBBB',96,len(rows),8,6,0,0,0)
     data = b''.join(b'\0'+row for row in rows)
-    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',header)+chunk(b'IDAT',deflate(data))+chunk(b'IEND',b''))
+    return png(header,data,approved)
 
 
-def buttons(stock):
+def buttons(stock, approved):
     directory=stock/'pictures/Shared/HW/Components/Buttons'
     captions={'EnhMcp':'MCP','EnhSsh':'SSH','EnhVst':'VSTs','EnhResources':'Scripts','Midi':'MIDI'}
     font=pixels()
@@ -75,4 +75,5 @@ def buttons(stock):
                                 else:
                                     color=bytes([round((255*255+v*a)/(255+a)) for v in (r,g,b)]+[(255+a+1)//2])
                                 line[offset:offset+4]=color
-            yield str(p.relative_to(stock)),encode(rows)
+            path=str(p.relative_to(stock))
+            yield path,encode(rows,approved.get(path))

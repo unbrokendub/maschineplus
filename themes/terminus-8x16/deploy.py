@@ -55,7 +55,7 @@ def unpack_inputs(raw, target):
 def assemble(raw):
     with tempfile.TemporaryDirectory() as work:
         unpack_inputs(raw, Path(work))
-        data = build(Path(work))
+        data = build(Path(work), KNOWN)
     if data.keys() != KNOWN.keys():
         raise ValueError('Incomplete build')
     for k, v in data.items():

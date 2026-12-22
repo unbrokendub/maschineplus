@@ -1,6 +1,8 @@
 """Generate exact 8 x 16 pixel strips from the original monospaced BDF."""
 from pathlib import Path
 import struct,zlib,re
+from functools import lru_cache
+from hashlib import sha256
 file=Path(__file__).parent/'src/ter-u16n.bdf'
 chars=''.join(map(chr,range(32,127)))+'★'
 def u32(n):return struct.pack('>I',n)
@@ -16,6 +18,17 @@ def deflate(data):
     stream.extend(u32(zlib.adler32(data)))
     return bytes(stream)
 
+def png(header, raw, approved):
+    prefix=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',header)
+    end=chunk(b'IEND',b'')
+    data=prefix+chunk(b'IDAT',zlib.compress(raw,9))+end
+    # zlib builds can produce different bitstreams for identical pixels.
+    # The installer still verifies every output, including the portable form.
+    if approved is None or sha256(data).hexdigest() in approved:
+        return data
+    return prefix+chunk(b'IDAT',deflate(raw))+end
+
+@lru_cache(maxsize=1)
 def pixels():
     data=file.read_text()
     out=[]
@@ -29,9 +42,9 @@ def pixels():
         rows=bytes.fromhex(match[1])
         assert len(rows)==16
         out.extend(rows)
-    return out
-def make(color):
+    return bytes(out)
+def make(color, approved=None):
     rgb=bytes.fromhex(color)
     rows=b''.join(b'\0'+b''.join(rgb+b'\xff' if row&(128>>i) else bytes(4) for i in range(8)) for row in pixels())
-    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',u32(8)+u32(16*len(chars))+bytes([8,6,0,0,0]))+chunk(b'IDAT',deflate(rows))+chunk(b'IEND',b'')
+    return png(u32(8)+u32(16*len(chars))+bytes([8,6,0,0,0]),rows,approved)
 if __name__=='__main__':print(len(make('ffffff')))
