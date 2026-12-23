@@ -15,3 +15,14 @@ Extract the ZIP and copy the **3.7.3** folder into `Native Instruments/Maschine 
 - [Agent instructions and developer tests](themes/terminus-8x16/AGENTS.md)
 
 The Git tree contains source and build tools. Release assets contain the assembled theme overrides. Firmware, complete factory exports and project files are excluded.
+
+## Instruments and panels
+
+| Project | Package for Maschine+ 3.7.3 | Controls |
+| --- | --- | --- |
+| [JC-303](panels/jc303/) | [VST3 instrument and panel](https://github.com/unbrokendub/maschineplus/releases/download/maschine-panels-3.7.3-v1/JC-303-MaschinePlus-0.1.1.zip) | 4 pages · 32 controls |
+| [CoreFM](panels/corefm/) | [Panel only](https://github.com/unbrokendub/maschineplus/releases/download/maschine-panels-3.7.3-v1/CoreFM-Panel-MaschinePlus-0.1.0.zip) · requires CoreFM v1.1 | 7 pages · 56 controls |
+
+Both panels extend the CreativeCave multi-instrument PanelPage framework. Install CoreFM first if you want both panels. The JC-303 instrument also works with standard host controls.
+
+Thanks to [midilab and the original JC-303 contributors](https://github.com/midilab/jc303) for the open-source synth behind our Maschine+ port.
