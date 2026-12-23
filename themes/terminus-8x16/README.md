@@ -6,7 +6,7 @@ A regular-weight bitmap theme for both displays on Maschine+ in standalone mode.
 
 ## Install by SD card
 
-**[Download Terminus-8x16-v1.0.2-MaschinePlus-3.7.3.zip](https://github.com/unbrokendub/maschineplus/releases/download/terminus-8x16-v1.0.2/Terminus-8x16-v1.0.2-MaschinePlus-3.7.3.zip)** · [Release notes and checksum](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.2)
+**[Download Terminus-8x16-v1.0.3-MaschinePlus-3.7.3.zip](https://github.com/unbrokendub/maschineplus/releases/download/terminus-8x16-v1.0.3/Terminus-8x16-v1.0.3-MaschinePlus-3.7.3.zip)** · [Release notes and checksum](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.3)
 
 This ready-to-copy package requires no Python, Terminal, SSH or MCP setup. Choose the named asset on the release page. GitHub's automatic source archives contain the developer tools.
 
@@ -18,8 +18,6 @@ This ready-to-copy package requires no Python, Terminal, SSH or MCP setup. Choos
 To revert, disable Custom Resources or restore your previous folder with the device powered off. Disabling Custom Resources affects other mods. The [SD guide](SD-INSTALL.txt) covers removal after a merge.
 
 ## Optional network installer
-
-The working tree includes a page-switch optimization that is absent from the published 1.0.2 ZIP. The build packs common words into 14 extra bitmap strips. Each matching label uses a single widget. Custom names and changing values can still use individual characters. The cache has a fixed size and never records new words. See [measurements and limitations](PERFORMANCE.md).
 
 Use this alternative to build from a matching [resource export](inputs.json) and check for conflicting overrides automatically.
 
@@ -55,6 +53,8 @@ python3 deploy.py install
 - **Capture-Maschine.command** optionally records the two displays via MCP for 150 seconds. It saves frames locally under `state/`. Project names and typed characters may be visible. Avoid entering sensitive text while recording. Installation does not start a capture.
 
 ## Coverage and limits
+
+Version 1.0.3 packs common words into 14 bitmap strips. Each matching label uses a single widget. Custom names and changing values can still use individual characters. The cache has a fixed size and never records new words. This version also removes redundant refreshes in BROWSER and the instrument selector and restores the large plug-in title after leaving GROOVE through another page.
 
 The theme covers common headers, status text, encoder labels, selected lists and menus, settings and channel tiles, the mixer, pad labels and parts of IDEAS. The CPU overload indicator remains visible while the surrounding text uses the bitmap font. The plug-in strip uses three columns, or two for larger thumbnails and longer names. Only a subset of device states has been tested. The selected row can briefly appear blank during browser filter changes. Short transitions between captured frames can still be missed.
 

@@ -4,7 +4,7 @@ Work from this directory. The target is a standalone Maschine+ running 3.7.3. Th
 
 ## SD card edition
 
-For a manual installation, point users to the named ZIP on the [release page](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.2) and [SD-INSTALL.txt](SD-INSTALL.txt). This route requires no Python or device network access. The network instructions below apply only to the optional installer.
+For a manual installation, point users to the named ZIP on the [release page](https://github.com/unbrokendub/maschineplus/releases/tag/terminus-8x16-v1.0.3) and [SD-INSTALL.txt](SD-INSTALL.txt). This route requires no Python or device network access. The network instructions below apply only to the optional installer.
 
 ## Before connecting
 
