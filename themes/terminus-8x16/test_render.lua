@@ -23,7 +23,7 @@ local model={count=71,focus=0,isItemSelected=function(self,i)return i==(self.sel
 end}
 App={getDatabaseFrontend=function() return {getBrowserModel=function() return {getResultListModel=function() return model end} end} end}
 BrowseHelper={getResultListSize=function() return model.count end,getResultListFocusItem=function() return model.focus end}
-local s=read('src/render.lua'):gsub('    %-%- LISTS',function() return read('src/dynamic.lua')..read('src/lists.lua') end)
+local s=dofile("test_source.lua")
 local render=assert(load(s..'\nreturn UD816'))()
 local page={Name='BrowsePageStudio',ResultList=widget(),ResultsFrame=widget(),Screen={ScreenLeft=widget(),ScreenRight=widget()}}
 local visits=0

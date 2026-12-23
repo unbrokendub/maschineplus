@@ -6,7 +6,7 @@ local function read(path)
     f:close()
     return data
 end
-local s=read('src/render.lua'):gsub('    %-%- LISTS',function() return read('src/dynamic.lua')..read('src/lists.lua') end)
+local s=dofile("test_source.lua")
 local render
 local function widget(value)
     return {
@@ -304,11 +304,13 @@ print("Verified long plug-in chains, focus, bypass, end slot and wide thumbnails
 -- Scrolling an unchanged chain must not ask the picture manager to measure
 -- all internal modules again. Hosted artwork is deliberately not reused.
 pictureReads=0
-for i=1,1000 do slotFocus=i%5 stack:update(false) end
+for i=1,1000 do slotFocus=i%5 stack:update(i%2==0) end
 assert(pictureReads==0 and not stack.udFailed)
 hostIndex=2
 stack:update(false)
 assert(pictureReads==1)
+stack:update(true)
+assert(pictureReads==2)
 hostIndex=-1
 items[5]="Poly Synth"
 stack:update(false)
@@ -364,6 +366,35 @@ do
     plugins=false
     p:updateRightDisplay(true)
     assert(bg.picture=="channel" and row(1).used==0)
+    -- GROOVE to another page and back to PLUG-IN must reactivate the title
+    -- pane even if NI resets its shared-editor flag during onShow(true).
+    do
+        local function setActive(w,active)w.active=active end
+        local display={setFlex=function(w,child)w.flex=child end}
+        p.Screen={ScreenLeft={DisplayBar={setFlex=noop}},ScreenRight={DisplayBar=display}}
+        p.ArrangerOV={Editor={setActive=setActive},insertInto=noop,setOverview=noop,update=noop}
+        p.PatternInfoBar={setActive=setActive}
+        p.SoundInfoLabel={setActive=setActive}
+        p.PluginBG.setActive,p.PluginBar.setActive=setActive,setActive
+        p.SlotStack.insertInto,p.hidePresets=noop,noop
+        env.NHLController={setEncoderMode=noop}
+        env.NI={HW={FEATURE={}},DATA=NI.DATA}
+        env.LEDHelper={setLEDState=noop}
+        env.EventsHelper={updatePatternInfoBar=noop}
+        env.PageMaschine={onShow=function(page,show)if show then page:updateRightDisplay(true) end end}
+        local active=assert(src:match("local function setChannelIconActive.-\nend\n"))
+        assert(load(active..method("udLeaveGroove")..method("onShow")..method("updateRightDisplay"),"groove","t",env))()
+        env.getApplyButtonState=function()return true end
+        p:updateRightDisplay(true)
+        assert(p.GrooveOverviewVisible and not p.PluginBar.active)
+        p:onShow(false)
+        assert(not p.ArrangerOV.Editor.active and not p.PatternInfoBar.active)
+        env.getApplyButtonState=function()return false end
+        plugins=true
+        p:onShow(true)
+        assert(p.PluginBar.active and display.flex==p.PluginBar and row(1).value=="BITE")
+        print("Verified the title pane after leaving GROOVE through another page")
+    end
     plugins=true
     for _,native in ipairs({"Réverb",string.rep("a",43),""}) do
         title=native
@@ -402,7 +433,7 @@ assert(long.used==0 and bar.long.visible)
 v.udState[0].NameLong="Kick"
 v.udRevision=4
 render.update(mixer)
-assert(long.used==4)
+assert(long.value=="Kick" and long.used==1)
 print("Verified mixer header cache and native fallback")
 
 -- DB3 can replace every name while preserving count and focus.
@@ -459,6 +490,30 @@ do
     end
     print("Moving 56-character tag, total labels including markers",cells-before)
     assert(cells-before<=2*7*56+5)
+    tags.getActiveAttributeName=function(_,_,i)
+        if (i+offset)%3==0 then return "Bass" end
+        return "User"..i
+    end
+    for i=1,200 do
+        offset=i
+        cloud.udTagRevision=120+i
+        render.update(cloud)
+        local c=cloud.udTags
+        assert(c.visible and not c.blocked)
+        for _,r in pairs(c.rows) do
+            if r.used>0 then
+                local packed=r.value=="Bass"
+                assert(r.used==(packed and 1 or #r.value))
+                for j=1,r.used do
+                    local label=r.cells[j].label
+                    assert(label.visible and label.x==r.x+8*(j-1))
+                    assert((label.udink:sub(1,1)=="w")==packed)
+                end
+            end
+        end
+    end
+    assert(cells-before<=2*7*56+5)
+    print("Verified tag pool reuse across complete words and custom names")
 end
 
 -- A disappearing widget must not take down the timer or the next page.
@@ -506,7 +561,8 @@ render.update(bad)
 assert(bad.Screen.ud816.blocked and not failed.visible and w.udmask=="off")
 NI.GUI.insertLabel=original
 render.update(control)
-assert(not control.Screen.ud816.blocked and control.Screen.ud816.rows[info.CPUTitle].used==3)
+local caption=control.Screen.ud816.rows[info.CPUTitle]
+assert(not control.Screen.ud816.blocked and caption.value=="CPU" and caption.used==1)
 print("Verified recovery from injected widget, layout and data errors")
 
 -- Exercise the assembled timer rather than relying on a source-order check.

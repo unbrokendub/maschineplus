@@ -56,7 +56,9 @@ def test_png(stock, data):
             count+=1
         else:
             assert old==new==value
-    assert count==47
+    from words import strips
+    assert count==47+len(list(strips()))
+    test_words(data,decoded)
     from atlas import pixels
     keys=data["pictures/Maschine/HW/MH1071/UD816/keys.png"]
     head,raw,_=decoded(keys)
@@ -77,6 +79,37 @@ def test_png(stock, data):
     print("Verified exact 2x title pixels for every frame")
     test_sprites(stock,data)
     print('Verified compact and portable PNGs, identical pixels and hash selection')
+
+
+def test_words(data,decoded):
+    from words import strips,vocabulary
+    root='Maschine/HW/MH1071/UD816/'
+    css=data['stylesheets/Maschine/HW/MaschineStudio/Panels/InfoBar.txt'].decode()
+    controller=data['Scripts/Maschine/MaschineStudio/MaschineStudioController.lua'].decode()
+    glyphs={k:decoded(data[f'pictures/{root}c{k}.png'])[1] for k in vocabulary()}
+    seen=set()
+    for sheet,length,entries in strips():
+        name=root+sheet+'.png'
+        head,raw,_=decoded(data['pictures/'+name])
+        assert 1<len(entries)<=96
+        assert struct.unpack_from(">II",head,16)==(8*length,16*len(entries))
+        assert f'[udink={sheet}] {{ width: {8*length}; image: url("{name}"); animations: {len(entries)};' in css
+        stride=length*32+1
+        assert len(raw)==stride*16*len(entries)
+        for frame,(ink,word) in enumerate(entries):
+            assert (ink,word) not in seen
+            seen.add((ink,word))
+            bank=controller.split('    local words={',1)[1].split(f'[{ink}]={{',1)[1].split('\n',1)[0]
+            assert f'["{word}"]={{"{sheet}",{frame}}}' in bank
+            for y in range(16):
+                dst=(16*frame+y)*stride
+                assert raw[dst]==0
+                for i,c in enumerate(word):
+                    src=33*((ord(c)-32)*16+y)+1
+                    x=dst+1+32*i
+                    assert raw[x:x+32]==glyphs[ink][src:src+32],(word,ink,i,y)
+    assert seen=={(k,w) for k,words in vocabulary().items() for w in words}
+    print(f"Verified {len(seen)} word frames against original glyphs, styles and Lua indices")
 
 
 def test_sprites(stock,data):

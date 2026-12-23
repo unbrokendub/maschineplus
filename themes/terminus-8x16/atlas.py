@@ -9,7 +9,7 @@ def u32(n):return struct.pack('>I',n)
 def chunk(tag,s):return u32(len(s))+tag+s+u32(zlib.crc32(tag+s))
 def deflate(data):
     # Use uncompressed DEFLATE blocks so the on-device hashes are independent
-    # of Python's zlib version. A full tile is at most 80 KiB.
+    # of Python's zlib version. A strip can span several blocks.
     stream = bytearray(b'\x78\x01')
     for start in range(0,len(data),65535):
         block = data[start:start+65535]

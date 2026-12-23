@@ -5,9 +5,7 @@ local function read(path)
     f:close()
     return data
 end
-local s=read("src/render.lua"):gsub("    %-%- LISTS",function()
-    return read("src/dynamic.lua")..read("src/lists.lua")
-end)
+local s=dofile("test_source.lua")
 local labels=0
 local function noop() end
 local function widget()

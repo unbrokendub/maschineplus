@@ -27,6 +27,17 @@ def patch(files,stock,sub):
     at='            setChannelIconActive(self, false)'
     src=sub(src,at,'''            if self.Controller.udModuleTitle then self.Controller.udModuleTitle(self) end
 '''+at)
+    # onShow(true) clears GrooveOverviewVisible even when the previous page
+    # left the plug-in pane disabled. Restore the pane on exit, while this
+    # page still owns the shared pattern editor. Reuse NI's own cleanup.
+    start=src.index('        self.ArrangerOV.Editor:setActive(false)',src.index('elseif self.GrooveOverviewVisible then'))
+    end=src.index('        self.GrooveOverviewVisible = false',start)+len('        self.GrooveOverviewVisible = false')
+    cleanup=src[start:end]
+    src=sub(src,cleanup,'        self:udLeaveGroove()')
+    at='function ControlPageStudio:updateRightDisplay(ForceUpdate)'
+    src=sub(src,at,'function ControlPageStudio:udLeaveGroove()\n'+cleanup+'\nend\n\n'+at)
+    at='        self:hidePresets()\n\n    end\n\n    PageMaschine.onShow(self, Show)'
+    src=sub(src,at,'        if self.GrooveOverviewVisible then self:udLeaveGroove() end\n'+at)
     files[control]=src.encode()
     cap='Scripts/Shared/Components/CapacitiveOverlayList.lua'
     src=sub((stock/cap).read_text(),'        Label:setText(Text)','''        local bitmap=not (self.ud816 and self.ud816.blocked) and Text and not Text:find("[^ -~]")
@@ -61,7 +72,7 @@ def controller(t,sub):
         local mapped=title~="" and not title:find("[^ -~]")
         label:setVisible(self.udFailed or not mapped)
     end
-    local function layout(self,force)
+    local function layout(self)
         local chain=NI.DATA.StateHelper.getFocusChainSlots(App)
         local n=chain and chain:size() or 0
         local width=160
@@ -80,7 +91,7 @@ def controller(t,sub):
                 local info=module and module:getInfo()
                 local id=info and info:getId()
                 local cached=widths[i]
-                if force or not cached or not id or id==NI.DATA.ModuleInfo.ID_PLUGINHOST
+                if not cached or not id or id==NI.DATA.ModuleInfo.ID_PLUGINHOST
                     or cached.id~=id or cached.name~=display then
                     local picture=self:getPluginPicture(i)
                     local w=picture and picture:getWidth() or 0
@@ -108,7 +119,7 @@ def controller(t,sub):
     function stack:update(force)
         local changed=prevUpdate(self,force)
         if self.udFailed or not changed or not MaschineHelper:isShowingPlugins() then return changed end
-        local ok,err=pcall(layout,self,force)
+        local ok,err=pcall(layout,self)
         if not ok then
             self.udFailed=true
             print("UD816 strip fallback "..tostring(err))

@@ -1,8 +1,7 @@
 -- Lua microbenchmarks only. No device I/O, native drawing or audio.
 -- Arguments: optional path to the stock export, optional theme fixture
--- containing src/ and release/ from a previous build.
+-- containing release/ from a previous build.
 local fixture=arg[2]~="" and arg[2]
-local src=fixture and fixture.."/src/" or "src/"
 local release=fixture and fixture.."/release/" or "state/release/"
 local function read(path)
     local f=assert(io.open(path))
@@ -27,12 +26,14 @@ end
 NI={UTILS={Symbol=function(x)return x end},
     GUI={insertLabel=function() cells=cells+1 return widget() end},
     DB3={FILE_TYPE_INSTRUMENT=1,FILE_TYPE_EFFECT=2}}
-local source=read(src.."render.lua"):gsub("    %-%- LISTS",function()
-    return read(src.."dynamic.lua")..read(src.."lists.lua")
-end)
+local source=assert(loadfile("test_source.lua"))(release)
 local render=assert(load(source.."\nreturn UD816"))()
 local function measure(name,run,n)
     n=n or 500
+    local startCells=cells
+    writes=0
+    run(1)
+    local created,initial=cells-startCells,writes
     -- Warm both the linear path and the jump back to the first item.
     for _=1,2 do for i=1,n do run(i) end end
     local old=cells
@@ -53,11 +54,11 @@ local function measure(name,run,n)
     local allocated=(collectgarbage("count")-kb)*1024/100
     collectgarbage("restart")
     assert(cells==old,"unbounded labels: "..name)
-    print(("%-25s %9.2f %9.0f %8.2f %8.2f"):format(name,times[3],allocated,nr,nw))
+    print(("%-25s %9.2f %9.0f %8.2f %8.2f %7d %7d"):format(name,times[3],allocated,nr,nw,created,initial))
     return nr,nw
 end
 print(_VERSION)
-print("Workload                      us/tick   B/tick  lookups   writes")
+print("Workload                      us/tick   B/tick  lookups   writes   +cells  init W")
 local function page(name)
     return {Name=name,Screen={ScreenLeft=widget(),ScreenRight=widget(),RootBar=widget()}}
 end
@@ -101,7 +102,7 @@ end
 local function bank(prefix)
     local b={size=function()return 8 end,at=function(t,i)return t[i] end}
     b.find=b.at
-    for i=0,7 do b[i]=obj(prefix..i) end
+    for i=0,7 do b[i]=obj(prefix..(prefix=="Group " and string.char(65+i).."1" or (i+1))) end
     return b
 end
 local groups,scenes,patterns=bank("Group "),bank("Scene "),bank("Pattern ")
@@ -121,10 +122,11 @@ measure("Ideas / 8x8",function()
     assert(ideas.udArranger.patterns and not ideas.udArranger.blocked)
 end)
 local mixer=page("MixerPageStudio")
-local function vector()
+local function vector(group)
     local v={udRevision=1,getOffset=function()return 0 end,getAt=function(t,i)return t[i] end,udState={}}
     for i=0,7 do
-        v.udState[i]={Visible=true,ControlsVisible=true,NameShort="A"..i,NameLong="Channel "..i,Color=1}
+        local name=group and ("Group "..string.char(65+i).."1") or ("Sound "..(i+1))
+        v.udState[i]={Visible=true,ControlsVisible=true,NameShort="A"..i,NameLong=name,Color=1}
         local short,long,value,peak=widget(),widget(),widget("-2.2 dB"),widget("-inf")
         v[i]={getNameShort=function()return short end,getNameLong=function()return long end,
             getValueLabel=function()return value end,getHeadRoom=function()return peak end,
@@ -132,7 +134,7 @@ local function vector()
     end
     return v
 end
-mixer.SoundVector,mixer.GroupVector=vector(),vector()
+mixer.SoundVector,mixer.GroupVector=vector(false),vector(true)
 mixer.isShowingSounds=function()return true end
 measure("Mixer / 8 sounds",function()paint(mixer)end)
 measure("Mixer / volume",function(i)
@@ -148,6 +150,10 @@ ctrl.Screen.ScreenLeft.InfoBar=info
 ctrl.Screen.ParameterWidgets={}
 for i=1,8 do ctrl.Screen.ParameterWidgets[i]={MainBar=widget(),Name=widget("Pitch"),Value=widget("1.2"),Unit=widget("Hz")} end
 measure("Control / 8 params",function()paint(ctrl)end)
+measure("Control / one digit",function(i)
+    ctrl.Screen.ParameterWidgets[1].Value.value=i%2==0 and "1.2" or "1.3"
+    paint(ctrl)
+end)
 local function meter(root,helpers)
     local code=read(root.."/Scripts/Shared/Components/InfoBarStudio.lua")
     local fn=assert(code:match("function InfoBarStudio:updateCPUMeter%f[(].-\nend\n"))

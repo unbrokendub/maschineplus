@@ -1,6 +1,7 @@
 from pathlib import Path
 import re, subprocess as sp
 from atlas import make,chars,keyboard
+from words import build_words
 src=Path(__file__).parent/'src'
 import shutil
 def sub(s,old,new):
@@ -35,8 +36,11 @@ MaschineStudioController.udModuleTitle = UD816.moduleTitle
     dynamic.patch(files,stock,sub)
     files[ctrl]=dynamic.controller(ctrltext,sub).encode()
     page='Scripts/Shared/Pages/PageMaschine.lua'
-    files[page]=sub((stock/page).read_text(),'    Page.onShow(self, Show)','''    Page.onShow(self, Show)
-    if Show and self.Controller and self.Controller.udPaint then
+    files[page]=sub((stock/page).read_text(),'    Page.onShow(self, Show)','''    -- Page.onShow forces native layout. Defer our nested list callbacks
+    -- until it finishes. udPaint reconnects the visible page's hooks.
+    self.udRefresh=nil
+    Page.onShow(self, Show)
+    if Show and self.IsVisible~=false and self.Controller and self.Controller.udPaint then
         local ok,err=pcall(self.Controller.udPaint,self)
         if not ok then print("UD816 first frame "..tostring(err)) end
     end''').encode()
@@ -133,11 +137,12 @@ function TextInputPage:makeLabelRow(characters, id)''')
             self.udProducts[ProductIndex%24]={id=ProductIndex,title=title,name=Name,selected=Selected}''')
     t=sub(t,'            self.ProductList:setItemOffset(VectorOffset)','            self.ProductList:setItemOffset(VectorOffset,0,0)')
     t=sub(t,'            self.ProductList:setItemOffset(ProductListOffset)','            self.ProductList:setItemOffset(ProductListOffset,0,0)')
-    at='    BrowsePageBase.updateResultList(self)'
-    t=sub(t,at,at+' '+'''
-    if self.udRefresh and self.IsVisible then self.udRefresh(self) end''')
-    # The DB, selection and the capacitive layer can change between timer ticks.
-    for fn in ('updateBankParams','showTagBrowser','onDB3ModelChanged','onLeftRightButton'):
+    # Paint at event boundaries. Both bank and result helpers can be called
+    # inside the same forced refresh, before the final selection is known.
+    at='    PageMaschine.updateScreens(self, ForceUpdate)'
+    t=sub(t,at,at+'''
+    if ForceUpdate and self.udRefresh and self.IsVisible then self.udRefresh(self) end''')
+    for fn in ('shiftProductItem','showTagBrowser','onDB3ModelChanged','onLeftRightButton'):
         start=t.index('function BrowsePageColorDisplayBase:'+fn+'(')
         end=t.index('\nend\n',start)
         t=t[:end]+'\n    if self.udRefresh and self.IsVisible then self.udRefresh(self) end'+t[end:]
@@ -202,7 +207,10 @@ function TextInputPage:makeLabelRow(characters, id)''')
     for k,color in colors.items():
         name='Maschine/HW/MH1071/UD816/c%d.png'%k
         files['pictures/'+name]=make(color,approved.get('pictures/'+name))
-        t+='Label.UD816Glyph[udink=c%d] { image: url("%s"); animations: %d; }\n'%(k,name,len(chars))
+        t+='Label.UD816Glyph[udink=c%d] { width: 8; image: url("%s"); animations: %d; }\n'%(k,name,len(chars))
+    lookup,styles=build_words(files,colors,approved)
+    files[ctrl]=sub(files[ctrl].decode(),'    local words={}',lookup).encode()
+    t+=styles
     title='Maschine/HW/MH1071/UD816/title.png'
     files['pictures/'+title]=make('ffffff',approved.get('pictures/'+title),scale=2)
     t+=f'Label.UD816Title {{ width: 16; height: 32; margin: 0; outer-margin: 0; background-color: no; z-index: 18; image: url("{title}"); animations: {len(chars)}; }}\n'

@@ -7,6 +7,7 @@ do
     local floor,min,max=math.floor,math.min,math.max
     local nextId=0
     local empty={}
+    local words={}
     local inks,frames={},{}
     for i=0,20 do inks[i]="c"..i end
     for i=0,95 do frames[i]="g"..i end
@@ -55,7 +56,13 @@ do
         r.seen=ctx.tick
         r.source,r.origin,r.width,r.align=source,origin,width,align
         if r.value==s and r.x==x and r.y==y and r.ink==ink then return end
-        for i=1,#s do
+        -- Reuse the first glyph widget for a whole label. Match the displayed
+        -- text after clipping and keep the original width for alignment.
+        local bank=not ctx.large and words[ink]
+        local word=bank and bank[s]
+        local used=word and 1 or #s
+        local sheet=word and word[1] or ink
+        for i=1,used do
             local c=r.cells[i]
             if not c and ctx.free and #ctx.free>0 then
                 -- Only tags share a pool. They all have the same parent.
@@ -71,16 +78,22 @@ do
                 l:setNoAlign(true)
             end
             local l=c.label
-            if c.ink~=ink then l:setAttribute(Ink,inks[ink] or "c"..ink) c.ink=ink end
-            local code=s:byte(i)-32
+            local code=word and word[2] or s:byte(i)-32
+            if c.ink~=sheet then
+                -- Bind the smaller frame first so even an eager style resolver
+                -- never indexes outside either strip during a transition.
+                if c.code and code<c.code then l:setAttribute(Frame,frames[code]) c.code=code end
+                l:setAttribute(Ink,word and sheet or inks[ink] or "c"..ink)
+                c.ink=sheet
+            end
             if c.code~=code then l:setAttribute(Frame,frames[code]) c.code=code end
             local col=x+(i-1)*advance
             if c.x~=col or c.y~=y then l:setPos(col,y) c.x=col c.y=y end
             if i>r.used then l:setVisible(true) end
         end
-        for i=#s+1,r.used do r.cells[i].label:setVisible(false) end
+        for i=used+1,r.used do r.cells[i].label:setVisible(false) end
         if r.used==0 then w:setAttribute(Mask,"on") end
-        r.x,r.y,r.ink,r.value,r.used=x,y,ink,s,#s
+        r.x,r.y,r.ink,r.value,r.used=x,y,ink,s,used
     end
     local function buttons(ctx,sc)
         for _,group in ipairs(sc.udHeaders or empty) do
